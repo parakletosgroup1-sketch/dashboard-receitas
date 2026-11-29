@@ -178,6 +178,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
   <div class="seg" id="mode"><button data-m="c">⚡ Resumido</button><button data-m="f">Completo</button></div>
   <button class="ibtn" id="snd">🔇 Sons</button>
   <button class="ibtn" id="pushbtn">📲 Ativar notificações</button>
+  <button class="ibtn" id="alertbtn">🔔 Alertas</button>
  </div>
 </div>
 
@@ -214,12 +215,15 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 <div class="ga" id="spy-grid"><div class="empty">Conectando…</div></div></div>
 
 <div class="card fo"><div class="hh-top"><div class="ct">💰 Últimas compras</div><select id="sales-filter" class="ibtn"><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7d" selected>7 dias</option><option value="30d">30 dias</option></select></div>
-<div id="sales-list" style="display:flex;flex-direction:column;gap:7px;max-height:480px;overflow-y:auto;margin-top:14px"></div></div>
+<div class="cs" style="margin-top:4px">Toque numa venda para ver o caminho do comprador</div><div id="sales-list" style="display:flex;flex-direction:column;gap:7px;max-height:480px;overflow-y:auto;margin-top:14px"></div></div>
 
-<details class="card fo"><summary>📚 Mais análises · criativos, campanhas, dia a dia, resumo do Claude</summary>
+<details class="card fo"><summary>📚 Mais análises · criativos, campanhas, conjuntos, vídeos, dia da semana, dia a dia, resumo do Claude</summary>
 <div style="display:flex;flex-direction:column;gap:22px;margin-top:16px">
  <div><div class="ct">🎬 Criativos</div><div class="cs">No período escolhido</div><div class="scroll"><table class="tb" id="crt"></table></div></div>
  <div><div class="ct">📣 Campanhas</div><div class="cs">No período escolhido</div><div class="scroll"><table class="tb" id="cpt"></table></div></div>
+ <div><div class="ct">🧩 Conjuntos de anúncios</div><div class="cs">No período escolhido · gasto da Meta e vendas pela UTM do conjunto</div><div class="scroll"><table class="tb" id="ast"></table></div></div>
+ <div><div class="ct">🎥 Retenção dos vídeos</div><div class="cs">Gancho = quem assistiu 3 s ÷ quem viu o anúncio · % = de cada 100 que deram play, quantos chegam em cada ponto</div><div class="scroll"><table class="tb" id="vrt"></table></div></div>
+ <div><div class="ct">📅 Por dia da semana</div><div class="cs" id="wdsub"></div><div class="scroll"><table class="tb" id="wdt"></table></div></div>
  <div><div class="ct">📆 Dia a dia · últimos 30 dias</div><div class="cs">Lucro = faturamento líquido − gasto com imposto</div><div class="scroll" style="max-height:480px;overflow-y:auto"><table class="tb" id="adt"></table></div></div>
  <div><div class="ct">🧠 Resumo do Claude (23h)</div><div id="ai" style="margin-top:10px"></div></div>
  <div id="manualbox"><div class="ct">✍️ Gasto manual</div><div class="cs">Use só se a Meta não estiver conectada. O gasto da Meta, quando existe, sempre tem prioridade.</div>
@@ -638,7 +642,7 @@ function renderSales(){const[a,b]=period($('sales-filter').value),t0=dStart(a).g
     const tags=[view===ALL?`<span class="tg" style="color:${colorOf(k)}">${esc(pinfo(k).name)}</span>`:'',`<span class="tg">${m==='pix'?'⚡ PIX':'💳 Cartão'}</span>`,
       pd?'<span class="tg y">⏳ Pendente</span>':isUpsell(v)?'<span class="tg p">⬆️ Upsell</span>':at.rec==='rec'?'<span class="tg p">🔁 Recuperada</span>':at.rec==='dir'?'<span class="tg g">🎯 Direta</span>':'<span class="tg">Sem rastreio</span>',
       at.cr&&!pd&&at.cr!=='(sem rastreio)'?`<span class="tg">🎬 ${esc(at.cr)}</span>`:'',...bs.map(x=>`<span class="tg y">+ ${esc(x.name)}</span>`)].join('');
-    return`<div class="sale-item" style="--oc:${colorOf(k)};${pd?'opacity:.6':''}"><div class="sale-av">${esc(name.charAt(0).toUpperCase())}</div><div class="sale-info"><div class="sale-name">${esc(name)}</div><div class="sale-meta">${tags}<span>🕐 ${d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div></div><div class="sale-amt">${brl(net(v))}<small style="display:block;font-size:11px;font-weight:500;opacity:.55;text-align:right">pago ${brl(amt(v))}</small></div></div>`}).join(''):'<div class="empty">Nenhuma venda no período</div>'}
+    return`<div class="sale-item" data-id="${esc(v.id)}" style="cursor:pointer;--oc:${colorOf(k)};${pd?'opacity:.6':''}"><div class="sale-av">${esc(name.charAt(0).toUpperCase())}</div><div class="sale-info"><div class="sale-name">${esc(name)}</div><div class="sale-meta">${tags}<span>🕐 ${d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div></div><div class="sale-amt">${brl(net(v))}<small style="display:block;font-size:11px;font-weight:500;opacity:.55;text-align:right">pago ${brl(amt(v))}</small></div></div>`}).join(''):'<div class="empty">Nenhuma venda no período</div>';reopenJ()}
 
 function renderMore(){const det=$('crt').closest('details');if(det&&!det.open){if(!det.dataset.h){det.dataset.h=1;det.addEventListener('toggle',()=>{if(det.open)renderMore()})}return}const s=stats(view,PER,curCut(PER));
   const tb=(o,id)=>{const rows=Object.entries(o).map(([k,x])=>({k,...x})).filter(x=>x.v||x.l>=1||x.sp).sort((a,b)=>b.v-a.v||b.rev-a.rev||b.l-a.l).slice(0,40);
@@ -648,6 +652,7 @@ function renderMore(){const det=$('crt').closest('details');if(det&&!det.open){i
   const t=todayK(),days=daysIn(addD(t,-29),t).reverse();
   $('adt').innerHTML=`<thead><tr><th>Dia</th><th class="n">Vendas</th><th class="n">Bruto</th><th class="n">Líquido</th><th class="n">Gasto</th><th class="n">Lucro</th><th class="n">ROI</th></tr></thead><tbody>`+days.map(d=>{const x=stats(view,[d,d]);
     return`<tr><td>${WD[dStart(d).getDay()]} ${fmtD(d)}</td><td class="n">${x.sales}</td><td class="n">${brl(x.gross)}</td><td class="n">${brl(x.rev)}</td><td class="n">${x.spend?brl(x.spend):'—'}</td><td class="n ${x.profit>=0?'up':'down'}">${brl(x.profit)}</td><td class="n">${x.spend?(1+x.roi).toFixed(2).replace('.',','):'—'}</td></tr>`}).join('')+'</tbody>';
+  renderV8();
   const r=aiReports.find(x=>x.product===view)||aiReports[0];$('ai').innerHTML=r?`<div class="mut" style="font-size:12px;margin-bottom:6px">📅 ${esc(r.date||'')}</div><div class="ai">${esc(r.text||'')}</div>`:'<div class="empty">Todo dia às 23h o resumo aparece aqui.</div>'}
 /* =================== GASTO =================== */
 function syncSpendInput(){if(view==='__all')return;const d=$('spend-date').value||todayK();$('spend-date').value=d;const v=spend.get(HK(view,d));$('spend').value=v?String(v).replace('.',','):''}
@@ -733,7 +738,7 @@ let api={};
 async function startFirebase(){
   const A=await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
   const F=await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
-  const{getFirestore,collection,onSnapshot,limit,query,orderBy,where,getDocs,doc,setDoc}=F;
+  const{getFirestore,collection,onSnapshot,limit,query,orderBy,where,getDocs,getDoc,doc,setDoc}=F;
   const db=getFirestore(A.initializeApp(FB));
   const fail=e=>{const q=e&&(e.code==='resource-exhausted'||/quota/i.test(e.message||''));setStatus(q?'Cota do Firebase estourada':'Erro no Firebase',true);
     if(q)showBanner('⚠️ <b>A cota diária grátis do Firebase acabou.</b> Ela volta sozinha por volta das 5h da manhã. Para não acontecer mais, ative o plano <b>Blaze</b> no Firebase: 100 mil leituras custam alguns centavos de dólar.')};
@@ -753,6 +758,7 @@ async function startFirebase(){
   onSnapshot(query(collection(db,'daily_reports'),orderBy('createdAt','desc'),limit(20)),n=>{aiReports=n.docs.map(d=>d.data());sched()},()=>{});
   api.rangeSessions=async(a,b)=>{const sn=await getDocs(query(collection(db,'lp_sessions'),where('lastActivity','>=',B(ks,a)),where('lastActivity','<',B(ks,b)),orderBy('lastActivity','desc')));return sn.docs.map(d=>({id:d.id,...d.data()}))};
   api.saveSpend=(p,d,v)=>setDoc(doc(db,'ad_spend',p+'_'+d),{product:p,date:d,amount:v,updatedAt:new Date()});
+  api.getSession=async id=>{const s=await getDoc(doc(db,'lp_sessions',id));return s.exists()?{id:s.id,...s.data()}:null};
   api.saveAgg=g=>setDoc(doc(db,'daily_stats',g.product+'_'+g.date),g);
   api.loadAggs=async()=>{try{const sn=await getDocs(query(collection(db,'daily_stats'),where('date','>=',addD(todayK(),-CFG.historyDays))));sn.docs.forEach(d=>{const g=d.data();if(g.v===4)hist.set(HK(g.product,g.date),g)})}catch(e){}};
   async function afterReady(){await api.loadAggs();loadLocalHist();sched();backfill()}
@@ -786,6 +792,70 @@ function startDemo(){const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(M
     if(Math.random()<.18){const c=live.find(x=>x.checkout&&!sales.some(v=>v.sid===x.id));if(c){const v={id:'v'+(++id),sid:c.id,product:prodOf(c),amount:18,paymentMethod:'pix',status:'paid',customerName:pick(NAMES)+' '+pick(['S.','M.']),createdAt:new Date(),orderBumps:Math.random()<.35?[{name:'Guia Lancheira Saudável',amount:7.9}]:[]};sales=[v,...sales];detectSales(sales)}}
     sched()},4000);
   showBanner('🧪 <b>Modo demonstração</b>: dados fictícios. Tire o <b>?demo=1</b> do endereço para ver os dados reais.')}
+
+/* =================== v8: CONJUNTOS · VÍDEO · DIA DA SEMANA · JORNADA =================== */
+const idOf=s=>{const m=String(s||'').match(/\|(\d{6,})/);return m?m[1]:null};
+const AIX={v:-1,m:new Map()};
+function adIndex(){if(AIX.v===dataVer)return AIX.m;AIX.v=dataVer;AIX.m=new Map();for(const m of metaD.values())for(const[id,x]of Object.entries(m.ads||{}))if(x.adset)AIX.m.set(id,{adset:x.adset,adsetName:x.adsetName,campaign:x.campaign});return AIX.m}
+const adsetOfSale=v=>idOf(v.utm_medium)||(adIndex().get(idOf(v.utm_content))||{}).adset||null;
+const salesIn=(p,a,b)=>{const t0=dStart(a).getTime(),t1=dStart(addD(b,1)).getTime();return sales.filter(v=>{if(!inP(p,v)||!paid(v)||isUpsell(v))return false;const t=toDate(v.createdAt);return t&&t>=t0&&t<t1})};
+const TX=()=>1+CFG.metaTax;
+function adsetRows(p,per){const[a,b]=Array.isArray(per)?per:period(per),R={};
+  daysIn(a,b).forEach(d=>prods(p).forEach(k=>{const m=metaOf(k,d);if(!m)return;
+    for(const[id,x]of Object.entries(m.adsets||{})){const o=R[id]=R[id]||{name:x.name,camp:cln(x.campaign),sp:0,ic:0,v:0,rev:0};o.sp+=(+x.spend||0)*TX();o.ic+=+x.ic||0}}));
+  salesIn(p,a,b).forEach(v=>{const id=adsetOfSale(v);if(!id)return;const o=R[id]=R[id]||{name:cln(v.utm_medium)||'Conjunto '+id,camp:cln(v.utm_campaign),sp:0,ic:0,v:0,rev:0};o.v++;o.rev+=net(v)});
+  return Object.values(R).filter(o=>o.sp>=1||o.v).sort((x,y)=>(y.rev-y.sp)-(x.rev-x.sp))}
+function videoRows(p,per){const[a,b]=Array.isArray(per)?per:period(per),R={};
+  daysIn(a,b).forEach(d=>prods(p).forEach(k=>{const m=metaOf(k,d);if(!m)return;
+    for(const[id,x]of Object.entries(m.ads||{})){if(!x.vplay)continue;const key=cln(x.name)||id,o=R[key]=R[key]||{name:key,ids:new Set(),imp:0,v3:0,play:0,p25:0,p50:0,p75:0,p100:0,tw:0,sp:0,v:0};
+      o.ids.add(id);o.imp+=+x.impressions||0;o.v3+=+x.v3||0;o.play+=+x.vplay||0;o.p25+=+x.v25||0;o.p50+=+x.v50||0;o.p75+=+x.v75||0;o.p100+=+x.v100||0;o.tw+=(+x.vavg||0)*(+x.vplay||0);o.sp+=(+x.spend||0)*TX()}}));
+  const byId={};Object.values(R).forEach(o=>o.ids.forEach(id=>byId[id]=o));
+  salesIn(p,a,b).forEach(v=>{const o=byId[idOf(v.utm_content)];if(o)o.v++});
+  return Object.values(R).filter(o=>o.play>=50).sort((x,y)=>y.sp-x.sp)}
+function renderV8(){
+  const s=adsetRows(view,PER),cpa=o=>o.v?brl(o.sp/o.v):'—';
+  $('ast').innerHTML=`<thead><tr><th>Conjunto</th><th class="n">Gasto c/ imp.</th><th class="n">IC</th><th class="n">Vendas</th><th class="n">CPA</th><th class="n">Líquido</th><th class="n">Lucro</th><th class="n">ROI</th></tr></thead><tbody>`+
+    (s.length?s.slice(0,40).map(o=>`<tr><td>${esc(cln(o.name))}<div class="mut" style="font-size:11px">${esc(o.camp||'')}</div></td><td class="n">${o.sp?brl(o.sp):'—'}</td><td class="n">${Math.round(o.ic)||'—'}</td><td class="n">${o.v}</td><td class="n">${cpa(o)}</td><td class="n">${brl(o.rev)}</td><td class="n ${o.rev-o.sp>=0?'up':'down'}">${brl(o.rev-o.sp)}</td><td class="n">${o.sp?(o.rev/o.sp).toFixed(2).replace('.',','):'—'}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Os conjuntos aparecem a partir da próxima leitura da Meta.</td></tr>')+'</tbody>';
+  const vr=videoRows(view,PER),P=(x,o)=>o.play?Math.round(x/o.play*100):0;
+  const cell=(n)=>`<td class="n"><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span>${n}%</span><i style="display:inline-block;width:38px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) ${n}%,#ffffff14 ${n}%)"></i></div></td>`;
+  $('vrt').innerHTML=`<thead><tr><th>Vídeo</th><th class="n" title="quem assistiu 3 segundos ÷ impressões">Gancho</th><th class="n">25%</th><th class="n">50%</th><th class="n">75%</th><th class="n">Até o fim</th><th class="n">Tempo médio</th><th class="n">Vendas</th><th class="n">CPA</th></tr></thead><tbody>`+
+    (vr.length?vr.slice(0,30).map(o=>`<tr><td>${esc(o.name)}</td><td class="n">${o.imp?pct(o.v3,o.imp,1):'—'}</td>${cell(P(o.p25,o))}${cell(P(o.p50,o))}${cell(P(o.p75,o))}${cell(P(o.p100,o))}<td class="n">${o.play?(o.tw/o.play).toFixed(1).replace('.',',')+' s':'—'}</td><td class="n">${o.v}</td><td class="n">${o.v?brl(o.sp/o.v):'—'}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">Os dados de vídeo aparecem a partir da próxima leitura da Meta.</td></tr>')+'</tbody>';
+  // dia da semana
+  let[a,b]=period(PER),lbl='No período escolhido · média por dia';if(b>=todayK())b=addD(todayK(),-1);
+  if(daysIn(a,b).length<14){b=addD(todayK(),-1);a=addD(b,-27);lbl='Últimos 28 dias (escolha 14 dias ou mais para mudar) · média por dia'}
+  const W=Array.from({length:7},()=>({n:0,v:0,rev:0,sp:0}));daysIn(a,b).forEach(d=>{const x=stats(view,[d,d]),w=W[dStart(d).getDay()];w.n++;w.v+=x.sales;w.rev+=x.rev;w.sp+=x.spend});
+  const L=[1,2,3,4,5,6,0].map(i=>({i,...W[i],lu:W[i].n?(W[i].rev-W[i].sp)/W[i].n:0})),mx=Math.max(1,...L.map(x=>Math.abs(x.lu))),best=L.reduce((x,y)=>y.lu>x.lu?y:x,L[0]);
+  $('wdsub').textContent=lbl;
+  $('wdt').innerHTML=`<thead><tr><th>Dia</th><th class="n">Vendas/dia</th><th class="n">Líquido/dia</th><th class="n">Gasto/dia</th><th class="n">Lucro/dia</th><th class="n">ROI</th><th></th></tr></thead><tbody>`+L.map(x=>`<tr${x===best&&x.lu>0?' style="background:#3ee6a012"':''}><td>${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][x.i]}${x===best&&x.lu>0?' 🏆':''}<div class="mut" style="font-size:11px">${x.n} dia(s)</div></td><td class="n">${x.n?(x.v/x.n).toFixed(1).replace('.',','):'—'}</td><td class="n">${x.n?brl(x.rev/x.n):'—'}</td><td class="n">${x.n&&x.sp?brl(x.sp/x.n):'—'}</td><td class="n ${x.lu>=0?'up':'down'}">${x.n?brl(x.lu):'—'}</td><td class="n">${x.sp?(x.rev/x.sp).toFixed(2).replace('.',','):'—'}</td><td style="width:90px"><div style="height:8px;border-radius:4px;background:#ffffff10"><div style="height:8px;border-radius:4px;width:${Math.round(Math.abs(x.lu)/mx*100)}%;background:${x.lu>=0?'var(--up)':'var(--down)'}"></div></div></td></tr>`).join('')+'</tbody>'}
+
+// jornada do comprador: toque numa venda para abrir
+async function journeyHTML(v){const at=attrOf(v);let s=at.sid?live.find(x=>x.id===at.sid):null;
+  if(!s&&at.sid&&api.getSession){try{s=await api.getSession(at.sid)}catch(e){}}
+  const T=d=>{const x=toDate(d);return x?x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''},mins=ms=>{const m=Math.round(ms/6e4);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+  const ad=cln(v.utm_content),cj=cln(v.utm_medium),cp=cln(v.utm_campaign),pl=String(v.utm_term||'').replace(/_/g,' '),R=[];
+  if(ad||cp)R.push(['📣','Veio do anúncio',[ad&&'🎬 '+ad,cj&&!/^(social|paid|cpc)$/i.test(cj)&&'conjunto '+cj,cp&&'campanha '+cp,pl].filter(Boolean).map(esc).join(' · ')]);
+  else R.push(['🔗','Sem anúncio rastreado',esc(v.utm_source?'origem: '+v.utm_source:'link direto, bio ou recuperação')]);
+  if(s){const ent=toDate(s.enteredAt)||toDate(s.lastActivity);
+    R.push(['👀','Entrou na página',T(ent)+(s.device?' · '+(s.device==='mobile'?'celular':s.device==='desktop'?'computador':esc(s.device)):'')]);
+    R.push(['📜','Rolou a página',(Number(s.maxScroll)||0)+'%'+(s.viewedPlans?' · viu os planos':' · não chegou nos planos')]);
+    if(s.clickedPlan||s.checkout)R.push(['🛒','Clicou para o checkout',(s.clickedPlan?'plano '+esc(s.clickedPlan)+' · ':'')+'última atividade '+T(s.lastActivity)]);
+    const pt=toDate(v.paidAt||v.createdAt);if(ent&&pt)R.push(['⏱️','Da entrada até pagar',mins(pt-ent)])}
+  else R.push(['👀','Visita na página','não encontrei a visita: veio por outro aparelho, por link sem a página ou bem antes da compra']);
+  if(v.pendingAt)R.push(['⏳','Gerou o Pix',T(v.pendingAt)]);
+  const pd=pending(v);R.push([pd?'⏳':'✅',pd?'Ainda não pagou':'Pagou',pd?'':T(v.paidAt||v.createdAt)+(v.pendingAt&&v.paidAt?' · '+mins(toDate(v.paidAt)-toDate(v.pendingAt))+' depois de gerar':'')]);
+  if(!pd)R.push(['🏷️','Como contou',at.rec==='rec'?'recuperada (pagou bem depois de sair da página ou do Pix)':at.rec==='dir'?'direta (pagou logo depois da visita)':'sem rastreio']);
+  return`<div class="jr" style="margin:-2px 0 4px 14px;padding:10px 12px;border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:6px;font-size:12.5px">`+R.map(([i,t,d])=>`<div><span style="display:inline-block;width:20px">${i}</span><b>${t}</b>${d?` <span class="mut">${d}</span>`:''}</div>`).join('')+'</div>'}
+$('sales-list').addEventListener('click',async e=>{const it=e.target.closest('.sale-item');if(!it||!it.dataset.id)return;const nx=it.nextElementSibling;if(nx&&nx.classList.contains('jr')){nx.remove();openJ.delete(it.dataset.id);return}
+  const v=sales.find(x=>x.id===it.dataset.id);if(!v)return;openJ.add(v.id);it.insertAdjacentHTML('afterend',await journeyHTML(v))});
+const openJ=new Set();
+function reopenJ(){openJ.forEach(async id=>{const it=$('sales-list').querySelector(`.sale-item[data-id="${CSS.escape(id)}"]`),v=sales.find(x=>x.id===id);if(!it||!v)return;const h=await journeyHTML(v);const nx=it.nextElementSibling;if(!(nx&&nx.classList.contains('jr')))it.insertAdjacentHTML('afterend',h)})}
+
+// alertas: teto de CPA
+let cpaMax=0;
+if(!DEMO&&CFG.pushUrl)fetch(CFG.pushUrl).then(r=>r.json()).then(j=>{cpaMax=Number(j.cpaMax)||0}).catch(()=>{});
+$('alertbtn').onclick=()=>{showBanner(`🔔 <b>Alertas no celular</b> (chegam no aparelho com as notificações ligadas): conta de anúncio com problema · saldo ou limite da conta acabando · campanha ativa que parou de gastar há mais de 1h · CPA do dia acima do teto.<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Teto de CPA com imposto: <span class="inp" style="display:inline-flex">R$ <input id="cpaIn" inputmode="decimal" style="width:80px" value="${cpaMax?String(cpaMax).replace('.',','):''}" placeholder="ex.: 12"></span><button class="ibtn" id="cpaSave">Salvar</button><span id="cpaMsg" class="mut"></span></div><div class="mut" style="font-size:12px;margin-top:6px">Deixe vazio para não receber o alerta de CPA. Cada alerta chega no máximo uma vez por dia.</div>`);
+  $('cpaSave').onclick=async()=>{const v=parseFloat(String($('cpaIn').value).replace(/\./g,'').replace(',','.'))||0;$('cpaMsg').textContent='salvando…';
+    try{const r=await(await fetch(CFG.pushUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cfg:{cpaMax:v}})})).json();cpaMax=r.cpaMax;$('cpaMsg').textContent=v?'✅ teto salvo: '+brl(r.cpaMax):'✅ alerta de CPA desligado'}catch(e){$('cpaMsg').textContent='não consegui salvar, tente de novo'}}};
 
 /* =================== APP NO CELULAR + NOTIFICAÇÕES DE VENDA =================== */
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
