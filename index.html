@@ -179,7 +179,6 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
   <button class="ibtn" id="snd">🔇 Sons</button>
   <button class="ibtn" id="pushbtn">📲 Ativar notificações</button>
   <button class="ibtn" id="alertbtn">🔔 Alertas</button>
-  <button class="ibtn" id="expbtn">💼 Despesas</button>
  </div>
 </div>
 
@@ -207,7 +206,6 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
  <div class="card"><div class="ct">De onde vem o lucro</div><div class="cs">Faturamento bruto até o lucro real</div><div class="pl" id="profit"></div></div>
 </div>
 
-<div class="card fo" id="closecard"><div class="hh-top"><div><div class="ct">📅 Fechamento do mês</div><div class="cs">Lucro do mês e lucro com desconto total (com todas as despesas)</div></div><div class="seg" id="closemonths"></div></div><div class="pl" id="closebox" style="margin-top:10px"></div></div>
 <div class="card fo" id="offercard"><div class="ct">Por oferta</div><div class="cs">Cada oferta com a sua cor</div><div class="scroll"><table class="tb" id="offers"></table></div></div>
 
 <div class="card"><div class="ct">🧭 O que olhar agora</div><div class="cs">Os pontos mais importantes do período</div><div class="ins" id="ins"></div></div>
@@ -253,7 +251,6 @@ const CFG={
   metaSyncUrl:'https://receitas-secretas-phi.vercel.app/api/meta-sync', // pede atualização dos dados da Meta
   metaSyncKey:'',                       // a SYNC_KEY cadastrada na Vercel
   pushUrl:'https://receitas-secretas-phi.vercel.app/api/push', // notificações de venda no celular
-  expUrl:'https://receitas-secretas-phi.vercel.app/api/expenses', // outras despesas (plataformas)
   pass:''
 };
 const FB={apiKey:"AIzaSyDs8d7vR6gcqhzycJ3oPokIxnhVT-No6tE",authDomain:"lp-receitas.firebaseapp.com",projectId:"lp-receitas",storageBucket:"lp-receitas.firebasestorage.app",messagingSenderId:"137885130898",appId:"1:137885130898:web:5f76c46e409dba61e6064b"};
@@ -474,7 +471,7 @@ function stats0(p,per,cut){const[a,b]=Array.isArray(per)?per:period(per),P=prods
     const o=r.cr[at.cr]=r.cr[at.cr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;
     const cpn=cln(at.cp||v.utm_campaign)||'(sem campanha)';const oc=r.cp[cpn]=r.cp[cpn]||{l:0,c:0,v:0,rev:0,sp:0};oc.v++;oc.rev+=n;
     const bs=bumpsOf(v);if(bs.length)r.bumpSales++;bs.forEach(x=>{(r.bumps[x.name]=r.bumps[x.name]||{n:0,rev:0}).n++;r.bumps[x.name].rev+=x.amount})});
-  r.exp=expensesIn(p,a,b);r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
+  r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
   r.margin=r.gross?r.profit/r.gross:null;r.cpa=r.spend&&r.sales?r.spend/r.sales:null;r.ticket=r.sales?r.gross/r.sales:0;return r}
 
 // série por hora de um dia (para gráfico e comparação)
@@ -516,7 +513,7 @@ function render(){if(!(ready.s&&ready.v))return;
   $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>':'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
   document.title=(view===ALL?'Todas as ofertas':pinfo(view).name)+' — Visão geral';
   document.body.classList.toggle('compact',MODE==='c');document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
-  renderLive();renderSignals();renderCards();renderHourly();renderHighlights();renderFunnel2();renderMeta();renderProfit();renderOffers();renderClose();renderIns();renderSpy();renderSales();renderMore();
+  renderLive();renderSignals();renderCards();renderHourly();renderHighlights();renderFunnel2();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
   $('st').textContent=DEMO?'Modo demonstração':'Ao vivo';$('manualbox').classList.toggle('hidden',view===ALL);if(view!==ALL)syncSpendInput()}
 
 // online e IC ao vivo (atualiza a cada 5 s, sem recalcular o resto da tela)
@@ -859,58 +856,6 @@ if(!DEMO&&CFG.pushUrl)fetch(CFG.pushUrl).then(r=>r.json()).then(j=>{cpaMax=Numbe
 $('alertbtn').onclick=()=>{showBanner(`🔔 <b>Alertas no celular</b> (chegam no aparelho com as notificações ligadas): conta de anúncio com problema · saldo ou limite da conta acabando · campanha ativa que parou de gastar há mais de 1h · CPA do dia acima do teto.<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Teto de CPA com imposto: <span class="inp" style="display:inline-flex">R$ <input id="cpaIn" inputmode="decimal" style="width:80px" value="${cpaMax?String(cpaMax).replace('.',','):''}" placeholder="ex.: 12"></span><button class="ibtn" id="cpaSave">Salvar</button><span id="cpaMsg" class="mut"></span></div><div class="mut" style="font-size:12px;margin-top:6px">Deixe vazio para não receber o alerta de CPA. Cada alerta chega no máximo uma vez por dia.</div>`);
   $('cpaSave').onclick=async()=>{const v=parseFloat(String($('cpaIn').value).replace(/\./g,'').replace(',','.'))||0;$('cpaMsg').textContent='salvando…';
     try{const r=await(await fetch(CFG.pushUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cfg:{cpaMax:v}})})).json();cpaMax=r.cpaMax;$('cpaMsg').textContent=v?'✅ teto salvo: '+brl(r.cpaMax):'✅ alerta de CPA desligado'}catch(e){$('cpaMsg').textContent='não consegui salvar, tente de novo'}}};
-
-/* =================== OUTRAS DESPESAS (plataformas, ferramentas…) =================== */
-let EXP=[];
-function expensesIn(p,a,b){if(!EXP.length)return 0;const P=p===ALL?null:new Set(prods(p));let t=0;
-  for(const e of EXP){if(e.product?(P&&!P.has(e.product)):p!==ALL)continue;
-    if(e.type==='monthly'){for(const d of daysIn(a,b)){if(d<e.date||(e.until&&d>e.until))continue;const x=dStart(d);t+=e.amount/new Date(x.getFullYear(),x.getMonth()+1,0).getDate()}}
-    else if(e.date>=a&&e.date<=b)t+=e.amount}
-  return t}
-async function expLoad(){if(DEMO)return;try{const j=await(await fetch(CFG.expUrl+'?x='+Date.now())).json();EXP=(j.items||[]).map(x=>({...x,amount:Number(x.amount)||0}));dataVer++;sched()}catch(e){}}
-if(!DEMO&&CFG.expUrl)expLoad();
-async function expPost(o){if(DEMO){if(o.add)EXP.push({id:'d'+Date.now(),...o.add,amount:Number(o.add.amount)||0,until:''});if(o.del)EXP=EXP.filter(x=>x.id!==o.del);if(o.end)EXP.forEach(x=>{if(x.id===o.end.id)x.until=o.end.until});dataVer++;sched();return{ok:true}}const pin=String(($('exPin')||{}).value||LS.get('v9_exp_pin')||'').trim();const r=await fetch(CFG.expUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,...o})});const j=await r.json();if(j.erro)throw new Error(j.erro);LS.set('v9_exp_pin',pin);return j}
-function expBanner(msg){const opts=productKeys().filter(k=>k!=='sem-oferta').map(k=>`<option value="${esc(k)}">${esc(pinfo(k).name)}</option>`).join('');
-  const rows=[...EXP].sort((x,y)=>y.date.localeCompare(x.date)).map(e=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(e.name)}</b> · ${brl(e.amount)} ${e.type==='monthly'?'por mês, desde '+fmtD(e.date)+(e.until?' até '+fmtD(e.until):''):'em '+fmtD(e.date)} · <span class="mut">${e.product?esc(pinfo(e.product).name):'geral'}</span></span><span style="display:flex;gap:6px">${e.type==='monthly'&&!e.until?`<button class="ibtn" data-end="${esc(e.id)}">Encerrar hoje</button>`:''}<button class="ibtn" data-del="${esc(e.id)}">Apagar</button></span></div>`).join('');
-  showBanner(`💼 <b>Outras despesas</b> · plataformas, ferramentas, equipe. Ficam guardadas e entram no <b>📅 Fechamento do mês</b>, no lucro com desconto total.
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-   <span class="inp" style="display:inline-flex"><input id="exN" placeholder="Nome (ex.: Utmify)" style="width:150px"></span>
-   <span class="inp" style="display:inline-flex">R$ <input id="exV" inputmode="decimal" placeholder="0,00" style="width:80px"></span>
-   <span class="inp" style="display:inline-flex"><input id="exD" type="date" value="${todayK()}"></span>
-   <select id="exT" class="ibtn"><option value="once">Pagamento único</option><option value="monthly">Mensal (dividido pelos dias)</option></select>
-   <select id="exP" class="ibtn"><option value="">Geral</option>${opts}</select>
-   <span class="inp" style="display:inline-flex">PIN <input id="exPin" type="password" inputmode="numeric" style="width:70px" value="${esc(LS.get('v9_exp_pin')||'')}"></span>
-   <button class="ibtn" id="exAdd">Adicionar</button><span id="exMsg" class="mut">${msg||''}</span>
-  </div>
-  <div style="margin-top:8px">${rows||'<div class="mut" style="padding:8px 0">Nenhuma despesa lançada ainda.</div>'}</div>
-  <div class="mut" style="font-size:12px;margin-top:6px">Geral = entra só em "Todas as ofertas". O PIN protege para ninguém mexer nas despesas: o primeiro que você usar vira o PIN.</div>`);
-  $('exAdd').onclick=async()=>{const v=parseFloat(String($('exV').value).replace(/\./g,'').replace(',','.'))||0;$('exMsg').textContent='salvando…';
-    try{await expPost({add:{name:$('exN').value,amount:v,date:$('exD').value,type:$('exT').value,product:$('exP').value}});await expLoad();expBanner('✅ despesa lançada')}catch(e){$('exMsg').textContent='⚠️ '+e.message}}}
-$('banner').addEventListener('click',async e=>{const d=e.target.closest('[data-del],[data-end]');if(!d)return;
-  try{if(d.dataset.del)await expPost({del:d.dataset.del});else await expPost({end:{id:d.dataset.end,until:todayK()}});await expLoad();expBanner('✅ atualizado')}catch(err){const m=$('exMsg');if(m)m.textContent='⚠️ '+err.message}});
-$('expbtn').onclick=()=>expBanner();
-
-/* =================== FECHAMENTO DO MÊS =================== */
-let CLM=null;
-function monthExpenses(p,a,b){const P=p===ALL?null:new Set(prods(p)),out=[];
-  for(const e of EXP){if(e.product?(P&&!P.has(e.product)):p!==ALL)continue;
-    if(e.type==='monthly'){if(e.date<=b&&(!e.until||e.until>=a))out.push({name:e.name,amount:e.amount,tag:'mensal'})}
-    else if(e.date>=a&&e.date<=b)out.push({name:e.name,amount:e.amount,tag:fmtD(e.date)})}
-  return out.sort((x,y)=>y.amount-x.amount)}
-function renderClose(){const t=todayK(),cur=t.slice(0,7);if(!CLM)CLM=cur;
-  const months=[];{const d=dStart(cur+'-01');for(let i=0;i<6;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(dk(x).slice(0,7))}}
-  const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],lbl=m=>MN[+m.slice(5,7)-1]+'/'+m.slice(2,4);
-  const a=CLM+'-01',last=dk(new Date(+CLM.slice(0,4),+CLM.slice(5,7),0)),b=CLM===cur?t:last,open=CLM===cur;
-  const s=stats(view,[a,b]),ex=monthExpenses(view,a,last),exT=ex.reduce((x,y)=>x+y.amount,0),op=s.rev-s.spend,tot=op-exT,tax=s.spend-s.spendNT;
-  const row=(k,v,cls,sub)=>`<div><span>${k}${sub?`<small>${sub}</small>`:''}</span><span class="${cls||''}">${v}</span></div>`;
-  $('closemonths').innerHTML=months.map(m=>`<button data-m="${m}" class="${m===CLM?'on':''}">${lbl(m)}</button>`).join('');
-  $('closebox').innerHTML=`<div class="mut" style="font-size:12px;margin-bottom:6px">${open?'Mês em andamento · até hoje':'Mês fechado'}${view!==ALL?' · só '+esc(pinfo(view).name):''}</div>`+
-    row('Faturamento bruto',brl(s.gross),'',s.sales+' vendas')+row('Taxas da Wiapy','−'+brl(s.fees),'down')+row('Anúncios (sem imposto)','−'+brl(s.spendNT),'down')+row('Imposto da Meta','−'+brl(tax),'down')+
-    `<div class="tot"><span>Lucro do mês<small>líquido − anúncios − imposto</small></span><span class="${op>=0?'up':'down'}">${brl(op)}</span></div>`+
-    (ex.length?ex.map(e=>row(esc(e.name),'−'+brl(e.amount),'down',e.tag)).join(''):row('Outras despesas','R$ 0,00','','nenhuma lançada'))+
-    `<div class="tot"><span>Lucro com desconto total<small>depois de todas as despesas</small></span><span class="${tot>=0?'up':'down'}" style="font-size:20px">${brl(tot)}</span></div>`+
-    `<div class="mut" style="font-size:12px;margin-top:8px">Margem total ${s.gross?pct(tot,s.gross,1):'—'} · ROI total ${s.spend+exT?((s.rev)/(s.spend+exT)).toFixed(2).replace('.',','):'—'} · despesas fora dos anúncios ${brl(exT)}</div>`}
-$('closemonths').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;CLM=b.dataset.m;renderClose()});
 
 /* =================== APP NO CELULAR + NOTIFICAÇÕES DE VENDA =================== */
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
