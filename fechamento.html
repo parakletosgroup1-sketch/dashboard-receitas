@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fechamento do mês</title>
+<link rel="icon" href="/api/icon?s=192">
+<link rel="apple-touch-icon" href="/api/icon?s=180">
+<meta name="theme-color" content="#5b3df5">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d2b;--card:#1d1647;--line:#3a3175;--txt:#f3f1ff;--mut:#a99fd6;--up:#3ee6a0;--down:#ff7a8a;--ac:#8b7bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:26px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.ct{font-weight:800;font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff08;border-radius:12px;padding:4px}
+.seg button,.btn,select{background:transparent;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:13px;padding:9px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#120d2b}
+.btn,select{background:#2a2170;color:var(--txt);border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff0d;font-weight:700}
+.row small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.tot{border-bottom:0;border-top:1px solid var(--line);font-size:17px;font-weight:800}
+.up{color:var(--up)}.down{color:var(--down)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .k{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.kpi .v{font-size:24px;font-weight:800;margin-top:4px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+input{background:#120d2b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 10px;font:inherit;font-size:13px}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-size:11px;text-align:right;padding:8px 6px}th:first-child,td:first-child{text-align:left}
+td{padding:9px 6px;border-top:1px solid #ffffff0d;text-align:right}
+.scroll{overflow-x:auto}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+  <div><h1>Fechamento do mês</h1><div class="mut" id="sub">Carregando…</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="offer" aria-label="Oferta"><option value="">Todas as ofertas</option></select><a class="btn" href="/" style="text-decoration:none">← Dashboard</a></div>
+ </div>
+ <div class="seg" id="months" role="tablist" aria-label="Mês"></div>
+ <div class="kpis">
+  <div class="kpi"><div class="k">Faturamento bruto</div><div class="v" id="kGross">—</div></div>
+  <div class="kpi"><div class="k">Lucro do mês</div><div class="v" id="kOp">—</div></div>
+  <div class="kpi"><div class="k">Outras despesas</div><div class="v" id="kExp">—</div></div>
+  <div class="kpi"><div class="k">Lucro com desconto total</div><div class="v" id="kTot">—</div></div>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="ct">De onde vem o lucro</div><div id="box" style="margin-top:6px"></div></div>
+  <div class="card">
+   <div class="ct">Despesas do mês</div>
+   <div class="mut" style="font-size:12px;margin:4px 0 12px">Plataformas, ferramentas, equipe. Mensal entra com o valor cheio em cada mês em que está ativa.</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+    <label>Nome<input id="exN" placeholder="ex.: Utmify" style="width:140px"></label>
+    <label>Valor (R$)<input id="exV" inputmode="decimal" placeholder="0,00" style="width:90px"></label>
+    <label>Data<input id="exD" type="date"></label>
+    <label>Tipo<select id="exT"><option value="once">Pagamento único</option><option value="monthly">Mensal</option></select></label>
+    <label>Oferta<select id="exP"><option value="">Geral</option></select></label>
+    <label>PIN<input id="exPin" type="password" inputmode="numeric" style="width:80px"></label>
+    <button class="btn" id="exAdd">Adicionar</button>
+   </div>
+   <div id="exMsg" class="mut" style="font-size:12px;margin-top:8px"></div>
+   <div id="exList" style="margin-top:8px"></div>
+   <div class="mut" style="font-size:11px;margin-top:8px">O PIN protege para ninguém mexer nas despesas. O primeiro que você usar vira o PIN.</div>
+  </div>
+ </div>
+ <div class="card"><div class="ct">Por oferta</div><div class="scroll"><table id="byOffer"></table></div></div>
+ <div class="card"><div class="ct">Mês a mês</div><div class="mut" style="font-size:12px">Últimos 6 meses, todas as ofertas</div><div class="scroll"><table id="byMonth"></table></div></div>
+</div>
+<script type="module">
+const FB={apiKey:"AIzaSyDs8d7vR6gcqhzycJ3oPokIxnhVT-No6tE",authDomain:"lp-receitas.firebaseapp.com",projectId:"lp-receitas",storageBucket:"lp-receitas.firebasestorage.app",messagingSenderId:"137885130898",appId:"1:137885130898:web:5f76c46e409dba61e6064b"};
+const EXP_URL='https://receitas-secretas-phi.vercel.app/api/expenses',TAX=.1215;
+const $=id=>document.getElementById(id);
+const brl=v=>(v<0?'-':'')+'R$ '+Math.abs(Number(v)||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const dk=d=>new Date(d.getTime()-3*36e5).toISOString().slice(0,10);
+const toDate=t=>!t?null:t.toDate?t.toDate():t.seconds!=null?new Date(t.seconds*1e3):new Date(t);
+const pretty=k=>k==='sem-oferta'?'Anúncios sem oferta':k.replace(/^lp[-_]/,'').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const NAMES={'receitinhas-nanna':'Receitinhas da Nanna','gostosuras-nanna':'Gostosuras da Chef Nanna','lp-receitas':'365 Receitas'};
+const nm=k=>NAMES[k]||pretty(k);
+const low=v=>String(v||'').toLowerCase();
+const isPaid=v=>v.isPaid===true||['paid','pago','approved','aprovado'].includes(low(v.status));
+const wiapyFee=v=>{const a=+v.amount||0;return(low(v.paymentMethod)==='card'?1+a*.0778:(a<=30?1:1+a*.0499))+.3};
+const net=v=>{const a=+v.amount||0;return v.fee!=null&&v.fee!==''&&!isNaN(v.fee)?a-Number(v.fee):a-wiapyFee(v)};
+const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const today=dk(new Date()),cur=today.slice(0,7);
+const months=[];{const[y,m]=cur.split('-').map(Number);for(let i=0;i<12;i++){const d=new Date(y,m-1-i,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}}
+const lbl=m=>MN[+m.slice(5,7)-1]+'/'+m.slice(2,4);
+const lastDay=m=>{const[y,mm]=m.split('-').map(Number);return m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0')};
+let M=cur,OFFER='',EXP=[],SALES=[],META=[],products=new Set();
+$('exD').value=today;$('exPin').value=LS.get('v9_exp_pin')||'';
+
+const A=await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+const F=await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+const db=F.getFirestore(A.initializeApp(FB));
+async function load(){
+  $('sub').textContent='Carregando os últimos 6 meses…';
+  const from=months[5]+'-01',start=new Date(Date.parse(from+'T00:00:00-03:00'));
+  const [sv,mv]=await Promise.all([
+    F.getDocs(F.query(F.collection(db,'sales'),F.where('createdAt','>=',start))),
+    F.getDocs(F.query(F.collection(db,'meta_daily'),F.where('date','>=',from)))]);
+  SALES=sv.docs.map(d=>({id:d.id,...d.data()})).filter(v=>isPaid(v)&&v.product!=='teste').map(v=>({...v,day:dk(toDate(v.createdAt)||new Date(0))}));
+  META=mv.docs.map(d=>d.data());
+  SALES.forEach(v=>products.add(v.product));META.forEach(m=>products.add(m.product));
+  await loadExp();
+  const ks=[...products].filter(Boolean).sort();
+  $('offer').innerHTML='<option value="">Todas as ofertas</option>'+ks.map(k=>`<option value="${esc(k)}">${esc(nm(k))}</option>`).join('');$('offer').value=OFFER;
+  $('exP').innerHTML='<option value="">Geral</option>'+ks.filter(k=>k!=='sem-oferta').map(k=>`<option value="${esc(k)}">${esc(nm(k))}</option>`).join('');
+  render()}
+async function loadExp(){try{const j=await(await fetch(EXP_URL+'?x='+Date.now())).json();EXP=(j.items||[]).map(x=>({...x,amount:+x.amount||0}))}catch(e){EXP=[]}}
+
+function calc(m,offer){const a=m+'-01',b=lastDay(m),inP=p=>!offer||p===offer;
+  const S=SALES.filter(v=>v.day>=a&&v.day<=b&&inP(v.product));
+  const gross=S.reduce((t,v)=>t+(+v.amount||0),0),rev=S.reduce((t,v)=>t+net(v),0),sales=S.filter(v=>!v.isUpsell).length;
+  const spendNT=META.filter(x=>x.date>=a&&x.date<=b&&inP(x.product)).reduce((t,x)=>t+(+x.spend||0),0),tax=spendNT*TAX,op=rev-spendNT-tax;
+  const ex=EXP.filter(e=>(e.product?(!offer||e.product===offer):!offer)&&(e.type==='monthly'?(e.date<=b&&(!e.until||e.until>=a)):(e.date>=a&&e.date<=b)));
+  const exT=ex.reduce((t,e)=>t+e.amount,0);
+  return{a,b,gross,rev,fees:gross-rev,sales,spendNT,tax,op,ex,exT,tot:op-exT}}
+
+function render(){const c=calc(M,OFFER),open=M===cur;
+  $('sub').textContent=(open?'Mês em andamento · até hoje':'Mês fechado')+' · '+(OFFER?nm(OFFER):'todas as ofertas');
+  $('months').innerHTML=months.slice(0,6).map(m=>`<button role="tab" data-m="${m}" class="${m===M?'on':''}" aria-selected="${m===M}">${lbl(m)}</button>`).join('');
+  $('kGross').textContent=brl(c.gross);
+  $('kOp').innerHTML=`<span class="${c.op>=0?'up':'down'}">${brl(c.op)}</span>`;
+  $('kExp').innerHTML=`<span class="down">${brl(c.exT)}</span>`;
+  $('kTot').innerHTML=`<span class="${c.tot>=0?'up':'down'}">${brl(c.tot)}</span>`;
+  const row=(k,v,cls,sub)=>`<div class="row"><span>${k}${sub?`<small>${sub}</small>`:''}</span><span class="${cls||''}">${v}</span></div>`;
+  $('box').innerHTML=row('Faturamento bruto',brl(c.gross),'',c.sales+' vendas')+row('Taxas da Wiapy','−'+brl(c.fees),'down')+row('Anúncios (sem imposto)','−'+brl(c.spendNT),'down','puxado da Meta')+row('Imposto da Meta','−'+brl(c.tax),'down','12,15% sobre o gasto')+
+    `<div class="row tot"><span>Lucro do mês<small>líquido − anúncios − imposto</small></span><span class="${c.op>=0?'up':'down'}">${brl(c.op)}</span></div>`+
+    (c.ex.length?[...c.ex].sort((x,y)=>y.amount-x.amount).map(e=>row(esc(e.name),'−'+brl(e.amount),'down',e.type==='monthly'?'mensal':e.date.slice(8,10)+'/'+e.date.slice(5,7))).join(''):row('Outras despesas','R$ 0,00','','nenhuma lançada neste mês'))+
+    `<div class="row tot"><span>Lucro com desconto total<small>depois de todas as despesas</small></span><span class="${c.tot>=0?'up':'down'}" style="font-size:21px">${brl(c.tot)}</span></div>`+
+    `<div class="mut" style="font-size:12px;margin-top:8px">Margem total ${c.gross?(c.tot/c.gross*100).toFixed(1).replace('.',',')+'%':'—'} · ROI total ${(c.spendNT+c.tax+c.exT)?(c.rev/(c.spendNT+c.tax+c.exT)).toFixed(2).replace('.',','):'—'}</div>`;
+  // despesas
+  const all=[...EXP].sort((x,y)=>y.date.localeCompare(x.date));
+  $('exList').innerHTML=all.length?all.map(e=>`<div class="row" style="font-weight:600;font-size:13px;flex-wrap:wrap"><span>${esc(e.name)} · ${brl(e.amount)}<small>${e.type==='monthly'?'mensal desde '+e.date.slice(8,10)+'/'+e.date.slice(5,7)+(e.until?' até '+e.until.slice(8,10)+'/'+e.until.slice(5,7):''):'único em '+e.date.slice(8,10)+'/'+e.date.slice(5,7)} · ${e.product?esc(nm(e.product)):'geral'}</small></span><span style="display:flex;gap:6px">${e.type==='monthly'&&!e.until?`<button class="btn" data-end="${esc(e.id)}">Encerrar hoje</button>`:''}<button class="btn" data-del="${esc(e.id)}">Apagar</button></span></div>`).join(''):'<div class="mut" style="font-size:13px">Nenhuma despesa lançada ainda.</div>';
+  // por oferta
+  const ks=[...products].filter(k=>k&&k!=='sem-oferta').sort();
+  $('byOffer').innerHTML='<thead><tr><th>Oferta</th><th>Vendas</th><th>Bruto</th><th>Anúncios + imposto</th><th>Lucro do mês</th><th>Despesas</th><th>Lucro total</th></tr></thead><tbody>'+
+    ks.map(k=>{const x=calc(M,k);return x.gross||x.spendNT?`<tr><td>${esc(nm(k))}</td><td>${x.sales}</td><td>${brl(x.gross)}</td><td>${brl(x.spendNT+x.tax)}</td><td class="${x.op>=0?'up':'down'}">${brl(x.op)}</td><td>${x.exT?brl(x.exT):'—'}</td><td class="${x.tot>=0?'up':'down'}">${brl(x.tot)}</td></tr>`:''}).join('')+'</tbody>';
+  // mês a mês
+  $('byMonth').innerHTML='<thead><tr><th>Mês</th><th>Vendas</th><th>Bruto</th><th>Lucro do mês</th><th>Despesas</th><th>Lucro total</th></tr></thead><tbody>'+
+    months.slice(0,6).map(m=>{const x=calc(m,'');return`<tr><td>${lbl(m)}${m===cur?' <span class="mut">(parcial)</span>':''}</td><td>${x.sales}</td><td>${brl(x.gross)}</td><td class="${x.op>=0?'up':'down'}">${brl(x.op)}</td><td>${x.exT?brl(x.exT):'—'}</td><td class="${x.tot>=0?'up':'down'}">${brl(x.tot)}</td></tr>`}).join('')+'</tbody>'}
+
+$('months').onclick=e=>{const b=e.target.closest('button[data-m]');if(b){M=b.dataset.m;render()}};
+$('offer').onchange=()=>{OFFER=$('offer').value;render()};
+async function post(o){const pin=$('exPin').value.trim();const j=await(await fetch(EXP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,...o})})).json();if(j.erro)throw new Error(j.erro);LS.set('v9_exp_pin',pin);return j}
+$('exAdd').onclick=async()=>{const v=parseFloat(String($('exV').value).replace(/\./g,'').replace(',','.'))||0;$('exMsg').textContent='salvando…';
+  try{await post({add:{name:$('exN').value,amount:v,date:$('exD').value,type:$('exT').value,product:$('exP').value}});$('exN').value='';$('exV').value='';await loadExp();render();$('exMsg').textContent='✅ despesa lançada'}catch(e){$('exMsg').textContent='⚠️ '+e.message}};
+$('exList').onclick=async e=>{const d=e.target.closest('[data-del],[data-end]');if(!d)return;
+  try{if(d.dataset.del)await post({del:d.dataset.del});else await post({end:{id:d.dataset.end,until:today}});await loadExp();render();$('exMsg').textContent='✅ atualizado'}catch(err){$('exMsg').textContent='⚠️ '+err.message}};
+load().catch(e=>{$('sub').textContent='Não consegui carregar os dados ('+e.message+').'});
+</script>
+</body>
+</html>
