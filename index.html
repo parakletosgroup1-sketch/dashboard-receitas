@@ -179,6 +179,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
   <button class="ibtn" id="snd">🔇 Sons</button>
   <button class="ibtn" id="pushbtn">📲 Ativar notificações</button>
   <button class="ibtn" id="alertbtn">🔔 Alertas</button>
+  <button class="ibtn" id="expbtn">💼 Despesas</button>
  </div>
 </div>
 
@@ -251,6 +252,7 @@ const CFG={
   metaSyncUrl:'https://receitas-secretas-phi.vercel.app/api/meta-sync', // pede atualização dos dados da Meta
   metaSyncKey:'',                       // a SYNC_KEY cadastrada na Vercel
   pushUrl:'https://receitas-secretas-phi.vercel.app/api/push', // notificações de venda no celular
+  expUrl:'https://receitas-secretas-phi.vercel.app/api/expenses', // outras despesas (plataformas)
   pass:''
 };
 const FB={apiKey:"AIzaSyDs8d7vR6gcqhzycJ3oPokIxnhVT-No6tE",authDomain:"lp-receitas.firebaseapp.com",projectId:"lp-receitas",storageBucket:"lp-receitas.firebasestorage.app",messagingSenderId:"137885130898",appId:"1:137885130898:web:5f76c46e409dba61e6064b"};
@@ -471,7 +473,7 @@ function stats0(p,per,cut){const[a,b]=Array.isArray(per)?per:period(per),P=prods
     const o=r.cr[at.cr]=r.cr[at.cr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;
     const cpn=cln(at.cp||v.utm_campaign)||'(sem campanha)';const oc=r.cp[cpn]=r.cp[cpn]||{l:0,c:0,v:0,rev:0,sp:0};oc.v++;oc.rev+=n;
     const bs=bumpsOf(v);if(bs.length)r.bumpSales++;bs.forEach(x=>{(r.bumps[x.name]=r.bumps[x.name]||{n:0,rev:0}).n++;r.bumps[x.name].rev+=x.amount})});
-  r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
+  r.exp=expensesIn(p,a,b);r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend-r.exp;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
   r.margin=r.gross?r.profit/r.gross:null;r.cpa=r.spend&&r.sales?r.spend/r.sales:null;r.ticket=r.sales?r.gross/r.sales:0;return r}
 
 // série por hora de um dia (para gráfico e comparação)
@@ -549,7 +551,7 @@ function renderCards(){const s=stats(view,PER,curCut(PER)),pv=prevOf(PER),q=stat
     C('Faturamento líquido',brl(s.rev),dlt(s.rev,q.rev),'já sem as taxas da plataforma',spark(series(view,PER,'net'),'#3ee6e0')),
     C('Gasto com anúncios',s.spend?brl(s.spendNT):'—',dlt(s.spendNT,q.spendNT,true),s.spend?(hasMeta()?'puxado da Meta, sem imposto':'lançado à mão, sem imposto'):'lance o gasto ou conecte a Meta',spark(series(view,PER,'spend'),'#ffc14d')),
     C('Imposto da Meta',s.spend?brl(tax):'—',dlt(tax,qtax,true),s.spend?`${TX} sobre o gasto · total ${brl(s.spend)}`:''),
-    C('Lucro real',s.spend?brl(s.profit):'—',dlt(s.profit,q.profit),'líquido − anúncios − imposto',spark(series(view,PER,'profit'),'#3ee6a0'),s.spend?(s.profit>=0?'pos':'neg'):''),
+    C('Lucro real',s.spend||s.exp?brl(s.profit):'—',dlt(s.profit,q.profit),'líquido − anúncios − imposto'+(s.exp?' − despesas '+brl(s.exp):''),spark(series(view,PER,'profit'),'#3ee6a0'),s.spend?(s.profit>=0?'pos':'neg'):''),
     C('ROI',s.roi!=null?(1+s.roi).toFixed(2).replace('.',','):'—',dlt(s.roi,q.roi),s.roas!=null?'líquido ÷ gasto · ROAS (bruto ÷ gasto) '+s.roas.toFixed(2).replace('.',','):''),
     C('Margem',s.margin!=null?pct(s.profit,s.gross,1):'—',dlt(s.margin,q.margin),'lucro sobre o bruto','',s.margin!=null?(s.margin>=0?'pos':'neg'):''),
     C('CPA médio',s.cpa?brl(s.cpa):'—',dlt(s.cpa,q.cpa,true),'gasto c/ imposto ÷ vendas'),
@@ -611,6 +613,7 @@ function renderProfit(){const s=stats(view,PER,curCut(PER)),tax=s.spend-s.spendN
   <div><span>Taxas da plataforma<small>Wiapy (PIX e cartão)</small></span><span class="down">−${brl(s.fees)}</span></div>
   <div><span>Anúncios (sem imposto)<small>${hasMeta()?'puxado da Meta':'gasto lançado à mão'}</small></span><span class="down">−${brl(s.spendNT)}</span></div>
   <div><span>Imposto da Meta<small>${String(CFG.metaTax*100).replace('.',',')}% sobre o gasto</small></span><span class="down">−${brl(tax)}</span></div>
+  ${s.exp?`<div><span>Outras despesas<small>plataformas e ferramentas</small></span><span class="down">−${brl(s.exp)}</span></div>`:''}
   <div class="tot"><span>Lucro real</span><span class="${s.profit>=0?'up':'down'}">${brl(s.profit)}</span></div>`}
 
 function renderOffers(){const show=view===ALL;$('offercard').classList.toggle('hidden',!show);if(!show)return;
@@ -856,6 +859,36 @@ if(!DEMO&&CFG.pushUrl)fetch(CFG.pushUrl).then(r=>r.json()).then(j=>{cpaMax=Numbe
 $('alertbtn').onclick=()=>{showBanner(`🔔 <b>Alertas no celular</b> (chegam no aparelho com as notificações ligadas): conta de anúncio com problema · saldo ou limite da conta acabando · campanha ativa que parou de gastar há mais de 1h · CPA do dia acima do teto.<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Teto de CPA com imposto: <span class="inp" style="display:inline-flex">R$ <input id="cpaIn" inputmode="decimal" style="width:80px" value="${cpaMax?String(cpaMax).replace('.',','):''}" placeholder="ex.: 12"></span><button class="ibtn" id="cpaSave">Salvar</button><span id="cpaMsg" class="mut"></span></div><div class="mut" style="font-size:12px;margin-top:6px">Deixe vazio para não receber o alerta de CPA. Cada alerta chega no máximo uma vez por dia.</div>`);
   $('cpaSave').onclick=async()=>{const v=parseFloat(String($('cpaIn').value).replace(/\./g,'').replace(',','.'))||0;$('cpaMsg').textContent='salvando…';
     try{const r=await(await fetch(CFG.pushUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cfg:{cpaMax:v}})})).json();cpaMax=r.cpaMax;$('cpaMsg').textContent=v?'✅ teto salvo: '+brl(r.cpaMax):'✅ alerta de CPA desligado'}catch(e){$('cpaMsg').textContent='não consegui salvar, tente de novo'}}};
+
+/* =================== OUTRAS DESPESAS (plataformas, ferramentas…) =================== */
+let EXP=[];
+function expensesIn(p,a,b){if(!EXP.length)return 0;const P=p===ALL?null:new Set(prods(p));let t=0;
+  for(const e of EXP){if(e.product?(P&&!P.has(e.product)):p!==ALL)continue;
+    if(e.type==='monthly'){for(const d of daysIn(a,b)){if(d<e.date||(e.until&&d>e.until))continue;const x=dStart(d);t+=e.amount/new Date(x.getFullYear(),x.getMonth()+1,0).getDate()}}
+    else if(e.date>=a&&e.date<=b)t+=e.amount}
+  return t}
+async function expLoad(){if(DEMO)return;try{const j=await(await fetch(CFG.expUrl+'?x='+Date.now())).json();EXP=(j.items||[]).map(x=>({...x,amount:Number(x.amount)||0}));dataVer++;sched()}catch(e){}}
+if(!DEMO&&CFG.expUrl)expLoad();
+async function expPost(o){if(DEMO){if(o.add)EXP.push({id:'d'+Date.now(),...o.add,amount:Number(o.add.amount)||0,until:''});if(o.del)EXP=EXP.filter(x=>x.id!==o.del);if(o.end)EXP.forEach(x=>{if(x.id===o.end.id)x.until=o.end.until});dataVer++;sched();return{ok:true}}const pin=String(($('exPin')||{}).value||LS.get('v9_exp_pin')||'').trim();const r=await fetch(CFG.expUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,...o})});const j=await r.json();if(j.erro)throw new Error(j.erro);LS.set('v9_exp_pin',pin);return j}
+function expBanner(msg){const opts=productKeys().filter(k=>k!=='sem-oferta').map(k=>`<option value="${esc(k)}">${esc(pinfo(k).name)}</option>`).join('');
+  const rows=[...EXP].sort((x,y)=>y.date.localeCompare(x.date)).map(e=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(e.name)}</b> · ${brl(e.amount)} ${e.type==='monthly'?'por mês, desde '+fmtD(e.date)+(e.until?' até '+fmtD(e.until):''):'em '+fmtD(e.date)} · <span class="mut">${e.product?esc(pinfo(e.product).name):'geral'}</span></span><span style="display:flex;gap:6px">${e.type==='monthly'&&!e.until?`<button class="ibtn" data-end="${esc(e.id)}">Encerrar hoje</button>`:''}<button class="ibtn" data-del="${esc(e.id)}">Apagar</button></span></div>`).join('');
+  showBanner(`💼 <b>Outras despesas</b> · plataformas, ferramentas, equipe. Entram no <b>lucro real</b> e no ROI.
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+   <span class="inp" style="display:inline-flex"><input id="exN" placeholder="Nome (ex.: Utmify)" style="width:150px"></span>
+   <span class="inp" style="display:inline-flex">R$ <input id="exV" inputmode="decimal" placeholder="0,00" style="width:80px"></span>
+   <span class="inp" style="display:inline-flex"><input id="exD" type="date" value="${todayK()}"></span>
+   <select id="exT" class="ibtn"><option value="once">Pagamento único</option><option value="monthly">Mensal (dividido pelos dias)</option></select>
+   <select id="exP" class="ibtn"><option value="">Geral</option>${opts}</select>
+   <span class="inp" style="display:inline-flex">PIN <input id="exPin" type="password" inputmode="numeric" style="width:70px" value="${esc(LS.get('v9_exp_pin')||'')}"></span>
+   <button class="ibtn" id="exAdd">Adicionar</button><span id="exMsg" class="mut">${msg||''}</span>
+  </div>
+  <div style="margin-top:8px">${rows||'<div class="mut" style="padding:8px 0">Nenhuma despesa lançada ainda.</div>'}</div>
+  <div class="mut" style="font-size:12px;margin-top:6px">Geral = entra só em "Todas as ofertas". O PIN protege para ninguém mexer nas despesas: o primeiro que você usar vira o PIN.</div>`);
+  $('exAdd').onclick=async()=>{const v=parseFloat(String($('exV').value).replace(/\./g,'').replace(',','.'))||0;$('exMsg').textContent='salvando…';
+    try{await expPost({add:{name:$('exN').value,amount:v,date:$('exD').value,type:$('exT').value,product:$('exP').value}});await expLoad();expBanner('✅ despesa lançada')}catch(e){$('exMsg').textContent='⚠️ '+e.message}}}
+$('banner').addEventListener('click',async e=>{const d=e.target.closest('[data-del],[data-end]');if(!d)return;
+  try{if(d.dataset.del)await expPost({del:d.dataset.del});else await expPost({end:{id:d.dataset.end,until:todayK()}});await expLoad();expBanner('✅ atualizado')}catch(err){const m=$('exMsg');if(m)m.textContent='⚠️ '+err.message}});
+$('expbtn').onclick=()=>expBanner();
 
 /* =================== APP NO CELULAR + NOTIFICAÇÕES DE VENDA =================== */
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
