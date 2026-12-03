@@ -310,6 +310,8 @@ const cln=x=>String(x||'').split('|')[0].split('::')[0].trim();
 const creativeOfSale=v=>cln(v.utm_content||v.utmContent||(v.utm&&v.utm.content)||(v.tracking&&(v.tracking.utm_content||v.tracking.content))||'');
 const creativeOf=s=>cln(s.utm_content||s.ad_name||s.creative||s.utm_campaign)||'(sem UTM)';
 const campOf=s=>cln(s.utm_campaign)||'(sem campanha)';
+// plano clicado: mostra o preço (p1 = R$ 10, p2 = R$ 18) em vez do código
+const planLbl=(k,pl)=>{const pr=pinfo(k).prices||[10,18];return pl==='p1'?'R$ '+pr[0]:pl==='p2'?'R$ '+pr[1]:pl==='outro'?'outro':pl};
 const isMeta=s=>!s.utm_source||CFG.metaSrc.includes(low(s.utm_source));
 
 // Wiapy: se a venda foi gravada com o payload cru do webhook (payment/checkout/tracking), achata nos campos que o painel usa.
@@ -629,7 +631,7 @@ function renderSpy(){const p=view,S=live.filter(s=>inP(p,s)&&sessDay(s)===todayK
   if(spyF==='online')items=items.filter(x=>online(x.s));else if(spyF==='checkout')items=items.filter(x=>isChk(x.s)&&!x.sale);else if(spyF==='sale')items=[...items.filter(x=>x.sale),...orphans];else items=[...items,...orphans];
   items.sort((a,b)=>(toDate(b.s.lastActivity)||0)-(toDate(a.s.lastActivity)||0));items=items.slice(0,60);$('spy-count').textContent=S.length;
   $('spy-grid').innerHTML=items.length?items.map(({s,sale})=>{const k=prodOf(s),pi=pinfo(k),on=online(s)&&!sale,chk=isChk(s)&&!sale,i=sale?7:sIdx(s);
-    const pl=s.clickedPlan==='p1'&&pi.prices?'R$'+pi.prices[0]:s.clickedPlan==='p2'&&pi.prices?'R$'+pi.prices[1]:'';
+    const pl=s.clickedPlan?planLbl(prodOf(s),s.clickedPlan):'';
     const name=sale?(sale.customerName||'Cliente'):'Lead #'+String(s.sessionId||s.id).slice(-6).toUpperCase();
     const st=Array.from({length:7},(_,j)=>sale?'sale-done':j<i?'done':j===i?'current':'').map(c=>`<div class="ss ${c}"></div>`).join('');
     const cr=s._o?creativeOfSale(sale):creativeOf(s);
@@ -695,7 +697,7 @@ function confetti(){const c=document.createElement('canvas');c.style.cssText='po
 function toast(kind,title,sub){const el=document.createElement('div');el.className='toast'+(kind==='sale'?' sale':'');el.innerHTML=`${title}${sub?`<small>${sub}</small>`:''}`;$('toasts').prepend(el);setTimeout(()=>el.remove(),kind==='sale'?12000:7000);
   if(kind==='sale'){let n=0;const o=document.title;const iv=setInterval(()=>{document.title=n++%2?'💰 VENDA!':o;if(n>9){clearInterval(iv);document.title=o}},700)}}
 const seenChk=new Set(),seenSale=new Set();let primed={s:false,v:false};
-function detectSessions(arr){arr.forEach(s=>{if(isChk(s)&&!seenChk.has(s.id)){seenChk.add(s.id);if(primed.s&&sessDay(s)===todayK()){const p=pinfo(prodOf(s));beep('chk');toast('chk',`🛒 Entrou no checkout · ${p.icon} ${esc(p.name)}`,`🎬 ${esc(creativeOf(s))}${s.clickedPlan?' · plano '+esc(s.clickedPlan):''}`)}}});primed.s=true}
+function detectSessions(arr){arr.forEach(s=>{if(isChk(s)&&!seenChk.has(s.id)){seenChk.add(s.id);if(primed.s&&sessDay(s)===todayK()){const p=pinfo(prodOf(s));beep('chk');toast('chk',`🛒 Entrou no checkout · ${p.icon} ${esc(p.name)}`,`🎬 ${esc(creativeOf(s))}${s.clickedPlan?' · plano '+esc(planLbl(prodOf(s),s.clickedPlan)):''}`)}}});primed.s=true}
 function detectSales(arr){arr.forEach(v=>{if(paid(v)&&!seenSale.has(v.id)){seenSale.add(v.id);if(primed.v&&Date.now()-toDate(v.createdAt)<6*36e5){const p=pinfo(prodOf(v)),top=amt(v)>CFG.topSale;beep(top?'top':'sale');if(top&&!document.hidden)confetti();toast('sale',`${top?'🏆 VENDA TOP':'💰 Venda'} ${brl(net(v))} líquido · ${p.icon} ${esc(p.name)}`,`${esc(v.customerName||'Cliente')}${isUpsell(v)?' · ⬆️ upsell':''}${bumpsOf(v).length?' · + bump':''}${creativeOfSale(v)?' · 🎬 '+esc(creativeOfSale(v)):''}`)}}});primed.v=true}
 
 
@@ -838,7 +840,7 @@ async function journeyHTML(v){const at=attrOf(v);let s=at.sid?live.find(x=>x.id=
   if(s){const ent=toDate(s.enteredAt)||toDate(s.lastActivity);
     R.push(['👀','Entrou na página',T(ent)+(s.device?' · '+(s.device==='mobile'?'celular':s.device==='desktop'?'computador':esc(s.device)):'')]);
     R.push(['📜','Rolou a página',(Number(s.maxScroll)||0)+'%'+(s.viewedPlans?' · viu os planos':' · não chegou nos planos')]);
-    if(s.clickedPlan||s.checkout)R.push(['🛒','Clicou para o checkout',(s.clickedPlan?'plano '+esc(s.clickedPlan)+' · ':'')+'última atividade '+T(s.lastActivity)]);
+    if(s.clickedPlan||s.checkout)R.push(['🛒','Clicou para o checkout',(s.clickedPlan?'plano '+esc(planLbl(prodOf(s),s.clickedPlan))+' · ':'')+'última atividade '+T(s.lastActivity)]);
     const pt=toDate(v.paidAt||v.createdAt);if(ent&&pt)R.push(['⏱️','Da entrada até pagar',mins(pt-ent)])}
   else R.push(['👀','Visita na página','não encontrei a visita: veio por outro aparelho, por link sem a página ou bem antes da compra']);
   if(v.pendingAt)R.push(['⏳','Gerou o Pix',T(v.pendingAt)]);
