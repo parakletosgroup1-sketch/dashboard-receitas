@@ -96,6 +96,24 @@ body.compact .grid6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .score{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .score>div{background:#ffffff0a;border-radius:12px;padding:10px 14px;font-size:12px;color:var(--mut);font-weight:600}
 .score b{display:block;font-size:18px;color:var(--txt)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+.fu{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.fu-row{display:grid;grid-template-columns:190px minmax(0,1fr) 160px;align-items:center;gap:14px}
+.fu-l b{display:block;font-size:14px;font-weight:800}.fu-l small,.fu-r small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}
+.fu-c{display:flex;justify-content:center}
+.fu-bar{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:width .4s}
+.fu-bar b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0007}.fu-bar span{font-size:11px;font-weight:800;opacity:.92;text-shadow:0 1px 2px #0007}
+.fu-r{text-align:right}.fu-r b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.fu-row.worst .fu-r b,.fu-row.worst .fu-r small:first-of-type{color:var(--down)}
+.fu-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fu-foot>div{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:11.5px;color:var(--mut);font-weight:700}.fu-foot b{display:block;color:var(--txt);font-size:16px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.fu-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fu-c{grid-column:1/-1;order:3;margin-bottom:6px}.fu-bar{height:44px}.fu-r small:last-child{display:none}}
+.lc-wrap{position:relative;margin-top:6px}
+.lc-svg{width:100%;display:block;touch-action:pan-y;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.lc-tip{position:absolute;pointer-events:none;background:#140f33f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3;line-height:1.5}
+.lc-tip b{font-variant-numeric:tabular-nums}
+.lc-pulse{transform-box:fill-box;transform-origin:center;animation:lcp 1.6s ease-out infinite}
+@keyframes lcp{0%{transform:scale(1);opacity:.9}100%{transform:scale(3);opacity:0}}
 .chart{width:100%;height:230px;display:block}
 .leg{display:flex;gap:16px;font-size:12px;color:var(--mut);font-weight:700;margin-top:6px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .htab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
@@ -189,6 +207,13 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 <div class="grid6" id="cards"></div>
 <div class="pills fo" id="pills"></div>
 
+<div class="card" id="lccard">
+ <div class="hh-top"><div><div class="ct">📈 Lucro ao vivo</div><div class="cs" id="lcsub">Gasto, faturamento e lucro acumulados</div></div>
+ <div class="leg" style="margin:0;flex-wrap:wrap"><span><i style="background:#8ab4ff"></i>Faturamento líquido</span><span><i style="background:#ffa94d"></i>Gasto c/ imposto</span><span><i style="background:#3ee6a0"></i>Lucro</span><span><i style="background:#ff7a8a"></i>Prejuízo</span><span id="lcghost"><i style="background:#ffffff45"></i>Lucro ontem (tracejado)</span></div></div>
+ <div class="score" id="lcsum"></div>
+ <div class="lc-wrap"><svg class="lc-svg" id="lcchart" preserveAspectRatio="none"></svg><div class="lc-tip" id="lctip"></div></div>
+</div>
+
 <div class="card fo">
  <div class="hh-top"><div><div class="ct">🕐 Hora a hora · hoje x ontem</div><div class="cs" id="hhsub">Cada barra é uma hora do dia</div></div>
  <div class="mini-seg" id="hhm"><button data-m="rev" class="on">Faturamento</button><button data-m="n">Vendas</button><button data-m="ic">Checkout (IC)</button><button data-m="visits">Visitas</button><button data-m="spend">Gasto</button></div></div>
@@ -200,8 +225,9 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 
 <div class="g3" id="hls"></div>
 
-<div class="g3 fo">
- <div class="card"><div class="ct">Funil</div><div class="cs">Pessoas em cada etapa</div><div class="fs" id="funnel"></div></div>
+<div class="card"><div class="ct">🔻 Funil de vendas</div><div class="cs">Da visita na página até a venda aprovada · a etapa com maior perda fica em vermelho</div><div class="fu" id="funnel"></div><div class="fu-foot" id="fufoot"></div></div>
+
+<div class="g2 fo">
  <div class="card"><div class="ct">Meta</div><div class="cs" id="metasub">Dados dos anúncios</div><div id="metabox"></div></div>
  <div class="card"><div class="ct">De onde vem o lucro</div><div class="cs">Faturamento bruto até o lucro real</div><div class="pl" id="profit"></div></div>
 </div>
@@ -518,7 +544,7 @@ function render(){if(!(ready.s&&ready.v))return;
   $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>':'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
   document.title=(view===ALL?'Todas as ofertas':pinfo(view).name)+' — Visão geral';
   document.body.classList.toggle('compact',MODE==='c');document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
-  renderLive();renderSignals();renderCards();renderHourly();renderHighlights();renderFunnel2();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
+  renderLive();renderSignals();renderCards();renderLucro();renderHourly();renderHighlights();renderFunnel2();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
   $('st').textContent=DEMO?'Modo demonstração':'Ao vivo';$('manualbox').classList.toggle('hidden',view===ALL);if(view!==ALL)syncSpendInput()}
 
 // online e IC ao vivo (atualiza a cada 5 s, sem recalcular o resto da tela)
@@ -601,9 +627,87 @@ function renderHighlights(){const s=stats(view,PER,curCut(PER)),lbl={today:'hoje
     card('🏆 Criativo campeão','g',champ,o=>o.sp?`Vale <b>modelar</b>: cada R$ 1 gasto voltou ${brl(o.rev/o.sp)}.`:`Vale <b>modelar</b>: converte ${pct(o.v,o.l,1)} de quem chega.`,'Ainda sem vendas ligadas a um criativo.')+
     card('⚠️ Criativo que não está performando','r',weak,o=>o.sp?(o.v?`Custo por venda de ${brl(o.sp/o.v)}, acima do ideal. Avalie pausar.`:`Gastou ${brl0(o.sp)} sem nenhuma venda. <b>Candidato a pausar.</b>`):(o.v?`Converte só ${pct(o.v,o.l,1)} de ${Math.round(o.l)} visitas.`:`${Math.round(o.l)} visitas e nenhuma venda. <b>Candidato a pausar.</b>`),'Nenhum criativo fraco com volume suficiente para avaliar.')}
 
-function renderFunnel2(){const s=stats(view,PER,curCut(PER)),st=[['Visitas',s.st[0],'entraram na página'],['Interessados',s.st[2],'passaram da metade'],['Viram os planos',s.st[5],''],['Início de checkout',s.chk,''],['Compras (principal)',s.sales,'']];
-  const mx=st[0][1]||1;let wi=-1,wv=0;for(let i=1;i<st.length;i++){const p=st[i-1][1];if(p<10)continue;const d=1-st[i][1]/p;if(d>wv){wv=d;wi=i}}
-  $('funnel').innerHTML=st.map(([l,n,x],i)=>`<div class="fr${i===wi?' worst':''}"><div class="fh"><span>${l}</span><span>${Math.round(n).toLocaleString('pt-BR')}</span></div><div class="fb"><i style="width:${Math.max(1,n/mx*100)}%"></i></div><div class="fn"><span>${i?pct(n,st[i-1][1],1)+' da etapa anterior'+(i===wi?' · maior perda':''):'início'}</span><span>${x||(i===3&&s.spend&&s.chk?'custo/IC '+brl(s.spend/s.chk):'')}</span></div></div>`).join('')}
+function renderFunnel2(){const s=stats(view,PER,curCut(PER)),st=[];
+  st.push(['Visitas na página',s.st[0],'entraram na página'],['Interessados',s.st[2],'rolaram até a metade'],['Viram os planos',s.st[5],'chegaram na oferta'],['Início de checkout',s.chk,'clicaram em comprar'],['Pedidos gerados',s.pixGen+s.cardPaid,'Pix gerado ou cartão'],['Vendas aprovadas',s.sales,'pagamento confirmado']);
+  const n=st.length,top=st[0][1]||0,Wd=i=>100-i*(56/(n-1));let wi=-1,wv=0;
+  for(let i=1;i<n;i++){const p=st[i-1][1];if(p<10)continue;const d=1-st[i][1]/p;if(d>wv){wv=d;wi=i}}
+  const f0=v=>Math.round(v).toLocaleString('pt-BR');
+  $('funnel').innerHTML=st.map(([l,v,x],i)=>{const w=Wd(i),w2=i<n-1?Wd(i+1):w-6,ins=((w-w2)/2/w*100).toFixed(2),mix=Math.round(100-i/(n-1)*100);
+    const cost=s.spend>0&&v>0&&i>0?`custo ${brl(s.spend/v)} cada`:'';
+    return `<div class="fu-row${i===wi?' worst':''}"><div class="fu-l"><b>${l}</b><small>${x}</small></div>
+    <div class="fu-c"><div class="fu-bar" style="width:${w}%;clip-path:polygon(0 0,100% 0,${100-ins}% 100%,${ins}% 100%);background:color-mix(in srgb,var(--ac) ${mix}%,#3ee6a0)"><b>${f0(v)}</b><span>${i?pct(v,top,1)+' do topo':'100%'}</span></div></div>
+    <div class="fu-r">${i?`<b>${pct(v,st[i-1][1],1)}</b><small>${i===wi?'⚠️ maior perda':'da etapa anterior'}</small>`:'<b>início</b><small>&nbsp;</small>'}<small>${cost}</small></div></div>`}).join('');
+  const vis=s.st[0];
+  $('fufoot').innerHTML=`<div><b>${pct(s.sales,vis,2)}</b>conversão da página (vendas ÷ visitas)</div><div><b>${pct(s.sales,s.chk,1)}</b>checkout → venda</div><div><b>${s.spend&&vis?brl(s.spend/vis):'—'}</b>custo por visita</div><div><b>${s.spend&&s.chk?brl(s.spend/s.chk):'—'}</b>custo por IC</div><div><b>${s.cpa?brl(s.cpa):'—'}</b>CPA</div>`+(s.meta.has&&s.meta.lclk>0?`<div><b>${f0(s.meta.lclk)}</b>cliques no link (Meta)</div>`:'')}
+
+// ===== gráfico de lucro ao vivo =====
+function daySeries(p,d){const t0=dStart(d).getTime(),isT=d===todayK(),now=Date.now(),end=isT?Math.min(now,t0+864e5):t0+864e5,tax=1+CFG.metaTax;
+  const hs=new Array(24).fill(0);let lin=0;
+  prods(p).forEach(k=>{const m=metaOf(k,d);
+    if(m){const tot=Number(m.spend)||0,h=m.hours&&m.hours.spend?m.hours.spend.map(x=>Number(x)||0):null,sh=h?h.reduce((a,b)=>a+b,0):0;
+      if(h&&sh>0){const f=tot>0?tot/sh:1;h.forEach((x,i)=>hs[i]+=x*f*tax)}else lin+=tot*tax}
+    else lin+=spend.get(HK(k,d))||0});
+  const el=end-t0,nowH=isT?Math.min(23,Math.floor(el/36e5)):23,nowF=isT?(el-nowH*36e5)/36e5:1;
+  const spAt=ms=>{const h=Math.min(23,Math.floor(ms/36e5)),f=(ms-h*36e5)/36e5;let s=0;for(let i=0;i<h;i++)s+=hs[i];
+    s+=isT&&h===nowH?hs[h]*Math.min(1,f/Math.max(nowF,1e-6)):hs[h]*f;return s+lin*Math.min(1,ms/Math.max(el,1))};
+  const ev=[];sales.forEach(v=>{if(!inP(p,v)||!paid(v))return;const t=toDate(v.createdAt);if(!t)return;const ms=t.getTime()-t0;if(ms<0||ms>=864e5)return;ev.push([ms,net(v)])});
+  ev.sort((a,b)=>a[0]-b[0]);const pts=[];let j=0,rev=0;
+  for(let ms=0;;ms+=6e5){const m=Math.min(ms,el);while(j<ev.length&&ev[j][0]<=m){rev+=ev[j][1];j++}const sp=spAt(m);pts.push({x:m,rev,sp,pr:rev-sp});if(m>=el)break}
+  return{pts,hs,isT}}
+function multiSeries(p,a,b){const ds=daysIn(a,b).filter(d=>d<=todayK());let rev=0,sp=0;const pts=[{x:0,rev:0,sp:0,pr:0,d:addD(ds[0]||a,-1)}],daily=[];
+  ds.forEach((d,i)=>{const s=stats(p,[d,d]);rev+=s.rev;sp+=s.spend;daily.push({d,sp:s.spend,pr:s.rev-s.spend});pts.push({x:i+1,rev,sp,pr:rev-sp,d})});return{pts,daily}}
+let LCX=null;
+function renderLucro(){const el=$('lcchart');if(!el||!(ready.s&&ready.v))return;
+  const[a,b]=period(PER),single=a===b,W=Math.max(300,Math.round(el.getBoundingClientRect().width)||960),mob=W<600,H=mob?260:310,L=mob?50:66,R=mob?10:18,T=34,B=26;
+  const fd=d=>d.slice(8,10)+'/'+d.slice(5,7),hm=x=>{const m=Math.min(1439,Math.round(x/6e4));return pad(Math.floor(m/60))+':'+pad(m%60)};
+  let pts,ghost=null,pk=null,isT=false,x1,xl;
+  if(single){const S=daySeries(view,a);pts=S.pts;isT=S.isT;x1=864e5;xl=hm;
+    let bi=-1,bv=0;S.hs.forEach((v,i)=>{if(v>bv){bv=v;bi=i}});
+    if(bi>=0){const ms=Math.min((bi+1)*36e5,pts[pts.length-1].x);const p=pts.reduce((x,y)=>Math.abs(y.x-ms)<Math.abs(x.x-ms)?y:x);pk={p,t:`🔥 Maior gasto ${pad(bi)}h · ${brl0(bv)}`}}
+    if(isT)ghost=daySeries(view,addD(a,-1)).pts}
+  else{const M=multiSeries(view,a,b);pts=M.pts;x1=Math.max(1,pts.length-1);xl=x=>fd(pts[Math.round(x)].d);
+    let bd=null;M.daily.forEach(d=>{if(!bd||d.sp>bd.sp)bd=d});if(bd&&bd.sp>0){const p=pts.find(x=>x.d===bd.d);pk={p,t:`🔥 Maior gasto ${fd(bd.d)} · ${brl0(bd.sp)}`}}}
+  const last=pts[pts.length-1],all=pts.flatMap(p=>[p.rev,p.sp,p.pr]).concat(ghost?ghost.map(p=>p.pr):[]);
+  let lo=Math.min(0,...all),hi=Math.max(10,...all);const padY=(hi-lo)*.1;hi+=padY;if(lo<0)lo-=padY;
+  const sx=x=>L+x/x1*(W-L-R),sy=v=>T+(hi-v)/(hi-lo)*(H-T-B),z=sy(0);
+  const path=(arr,k)=>arr.map((p,i)=>(i?'L':'M')+sx(p.x).toFixed(1)+' '+sy(p[k]).toFixed(1)).join('');
+  const rawSt=(hi-lo)/4,p10=Math.pow(10,Math.floor(Math.log10(rawSt||1))),stp=[1,2,5,10].map(m=>m*p10).find(m=>m>=rawSt)||p10*10;
+  let g=`<defs><clipPath id="lcA"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath><clipPath id="lcB"><rect x="0" y="${z}" width="${W}" height="${H}"/></clipPath>
+  <linearGradient id="lcGu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ee6a0" stop-opacity=".32"/><stop offset="1" stop-color="#3ee6a0" stop-opacity=".02"/></linearGradient>
+  <linearGradient id="lcGd" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a8a" stop-opacity=".32"/><stop offset="1" stop-color="#ff7a8a" stop-opacity=".02"/></linearGradient></defs>`;
+  for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp){const y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${Math.abs(v)<1e-9?'#ffffff55':'#ffffff12'}" ${Math.abs(v)<1e-9?'':'stroke-dasharray="3 5"'}/><text x="${L-8}" y="${y+4}" fill="#a99fd6" font-size="11" text-anchor="end">${brl0(v)}</text>`}
+  if(single){for(let h=0;h<=24;h+=mob?6:3){g+=`<text x="${sx(h*36e5)}" y="${H-6}" fill="#a99fd6" font-size="11" text-anchor="middle">${pad(h)}h</text>`}}
+  else{const n=pts.length-1,every=Math.max(1,Math.ceil(n/(mob?5:9)));for(let i=1;i<=n;i+=every)g+=`<text x="${sx(i)}" y="${H-6}" fill="#a99fd6" font-size="11" text-anchor="middle">${fd(pts[i].d)}</text>`}
+  if(ghost)g+=`<path d="${path(ghost,'pr')}" fill="none" stroke="#ffffff45" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  const ar=path(pts,'pr')+`L${sx(last.x).toFixed(1)} ${z}L${sx(pts[0].x).toFixed(1)} ${z}Z`;
+  g+=`<path d="${ar}" fill="url(#lcGu)" clip-path="url(#lcA)"/><path d="${ar}" fill="url(#lcGd)" clip-path="url(#lcB)"/>`;
+  g+=`<path d="${path(pts,'rev')}" fill="none" stroke="#8ab4ff" stroke-width="2" stroke-linejoin="round"/><path d="${path(pts,'sp')}" fill="none" stroke="#ffa94d" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${path(pts,'pr')}" fill="none" stroke="#3ee6a0" stroke-width="3" stroke-linejoin="round" clip-path="url(#lcA)"/><path d="${path(pts,'pr')}" fill="none" stroke="#ff7a8a" stroke-width="3" stroke-linejoin="round" clip-path="url(#lcB)"/>`;
+  if(isT){const xn=sx(last.x);g+=`<line x1="${xn}" x2="${xn}" y1="${T-6}" y2="${H-B}" stroke="#ffffff30" stroke-dasharray="2 4"/><text x="${xn}" y="${T-12}" fill="#d6d0ff" font-size="11" font-weight="800" text-anchor="middle">agora</text>`}
+  let best=pts[0],worst=pts[0];pts.forEach(p=>{if(p.pr>best.pr)best=p;if(p.pr<worst.pr)worst=p});
+  const boxes=[];const mk=(p,k,c,t,up)=>{const px=sx(p.x),py=sy(p[k]),tw=t.length*6.4+18,bh=22;let lx=Math.min(Math.max(px-tw/2,L),W-R-tw),ly=up?py-bh-12:py+12;
+    for(let i=0;i<4;i++){ly=Math.min(Math.max(ly,2),H-B-bh-2);const hit=boxes.some(q=>lx<q.x+q.w&&lx+tw>q.x&&ly<q.y+q.h&&ly+bh>q.y);if(!hit)break;ly+=up?-(bh+4):bh+4}
+    boxes.push({x:lx,y:ly,w:tw,h:bh});
+    return `<circle cx="${px}" cy="${py}" r="5.5" fill="${c}" stroke="#140f33" stroke-width="2"/><rect x="${lx}" y="${ly}" width="${tw}" height="${bh}" rx="8" fill="#140f33e8" stroke="${c}"/><text x="${lx+tw/2}" y="${ly+15}" fill="${c}" font-size="11.5" font-weight="800" text-anchor="middle">${esc(t)}</text>`};
+  let mks='';
+  if(best.pr>0)mks+=mk(best,'pr','#3ee6a0',`▲ Pico de lucro ${brl0(best.pr)}${single?' · '+hm(best.x):' · '+fd(best.d)}`,true);
+  if(worst.pr<0)mks+=mk(worst,'pr','#ff7a8a',`▼ Maior prejuízo ${brl0(worst.pr)}${single?' · '+hm(worst.x):' · '+fd(worst.d)}`,false);
+  if(pk&&pk.p)mks+=mk(pk.p,'sp','#ffa94d',pk.t,true);
+  g+=mks;
+  const lc=last.pr>=0?'#3ee6a0':'#ff7a8a';
+  if(isT)g+=`<circle class="lc-pulse" cx="${sx(last.x)}" cy="${sy(last.pr)}" r="6" fill="${lc}"/><circle cx="${sx(last.x)}" cy="${sy(last.pr)}" r="5" fill="${lc}" stroke="#140f33" stroke-width="2"/>`;
+  g+=`<line id="lchl" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#ffffff70" style="display:none"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';el.innerHTML=g;
+  LCX={pts,sx,sy,W,H,xl,single};const lg=$('lcghost');if(lg)lg.style.display=isT?'':'none';
+  $('lcsub').textContent=isT?'Acumulado do dia · atualiza sozinho a cada venda e a cada leitura da Meta':single?'Acumulado do dia, do primeiro ao último minuto':'Acumulado dia a dia no período';
+  const drop=best.pr-last.pr;
+  $('lcsum').innerHTML=`<div><b class="${last.pr>=0?'up':'down'}">${brl(last.pr)}</b>${isT?'lucro agora':'lucro no fim'}</div><div><b class="up">${best.pr>0?brl(best.pr):'—'}</b>pico de lucro${best.pr>0?(single?' às '+hm(best.x):' em '+fd(best.d)):''}</div><div><b class="down">${worst.pr<0?brl(worst.pr):'—'}</b>pior momento${worst.pr<0?(single?' às '+hm(worst.x):' em '+fd(worst.d)):''}</div><div><b>${brl(last.sp)}</b>gasto c/ imposto</div><div><b>${brl(last.rev)}</b>faturamento líquido</div>`+(best.pr>0&&drop>1?`<div><b class="down">−${brl(drop)}</b>desde o pico</div>`:'')}
+function lcHover(e){const S=LCX,el=$('lcchart'),tip=$('lctip');if(!S||!el)return;const r=el.getBoundingClientRect(),px=(e.clientX-r.left)*(S.W/r.width);
+  let p=S.pts[0],dm=1e9;S.pts.forEach(q=>{const d=Math.abs(S.sx(q.x)-px);if(d<dm){dm=d;p=q}});
+  const hl=$('lchl');if(hl){hl.setAttribute('x1',S.sx(p.x));hl.setAttribute('x2',S.sx(p.x));hl.style.display=''}
+  tip.innerHTML=`<div class="mut">${S.xl(p.x)}</div><div>Faturamento <b style="color:#8ab4ff">${brl(p.rev)}</b></div><div>Gasto <b style="color:#ffa94d">${brl(p.sp)}</b></div><div>${p.pr>=0?'Lucro':'Prejuízo'} <b class="${p.pr>=0?'up':'down'}">${brl(p.pr)}</b></div>`;
+  tip.style.display='block';const x=S.sx(p.x)*r.width/S.W;tip.style.left=Math.min(Math.max(x,80),r.width-80)+'px';tip.style.top=Math.max(70,S.sy(Math.max(p.rev,p.sp,p.pr))*r.height/S.H)+'px'}
+function lcOut(){const t=$('lctip'),h=$('lchl');if(t)t.style.display='none';if(h)h.style.display='none'}
 
 function renderMeta(){const s=stats(view,PER,curCut(PER)),m=s.meta;
   if(!m.has){$('metasub').textContent='Ainda não conectada';$('metabox').innerHTML=`<div class="empty">Quando a Meta estiver conectada, aqui aparecem CPM, CTR, CPC, cliques, impressões e IC da Meta, e o gasto entra sozinho no lucro.</div>`;return}
@@ -715,6 +819,9 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const setC=()=>{const a=$('cfrom').value,b=$('cto').value;if(a&&b){PER='c:'+a+':'+b;LS.set('v7_per',PER);render()}};$('cfrom').onchange=setC;$('cto').onchange=setC;
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;LS.set('v7_mode',MODE);render()};
 $('hhm').onclick=e=>{const b=e.target.closest('button');if(!b)return;HHM=b.dataset.m;renderHourly()};
+$('lcchart').onpointermove=lcHover;$('lcchart').onpointerdown=lcHover;$('lcchart').onpointerleave=lcOut;
+setInterval(()=>{if(PER==='today'&&!document.hidden)renderLucro()},60000);
+window.addEventListener('resize',()=>{clearTimeout(window._lcr);window._lcr=setTimeout(renderLucro,200)});
 $('sales-filter').onchange=renderSales;
 let pend=false,lastR=0;const sched=()=>{dataVer++;if(pend)return;pend=true;const wait=Math.max(0,3000-(Date.now()-lastR));setTimeout(()=>requestAnimationFrame(()=>{pend=false;lastR=Date.now();render()}),wait)};
 setInterval(()=>{if(!document.hidden){dataVer++;render()}},30000);
