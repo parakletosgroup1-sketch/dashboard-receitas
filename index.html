@@ -209,7 +209,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 
 <div class="card" id="lccard">
  <div class="hh-top"><div><div class="ct">📈 Lucro ao vivo</div><div class="cs" id="lcsub">Gasto, faturamento e lucro acumulados</div></div>
- <div class="leg" style="margin:0;flex-wrap:wrap"><span><i style="background:#8ab4ff"></i>Faturamento líquido</span><span><i style="background:#ffa94d"></i>Gasto c/ imposto</span><span><i style="background:#3ee6a0"></i>Lucro</span><span><i style="background:#ff7a8a"></i>Prejuízo</span><span id="lcghost"><i style="background:#ffffff45"></i>Lucro ontem (tracejado)</span></div></div>
+ <div class="leg" style="margin:0;flex-wrap:wrap"><span><i style="background:#8ab4ff"></i>Faturamento líquido</span><span><i style="background:#ffa94d"></i>Gasto c/ imposto</span><span><i style="background:#3ee6a0"></i>Lucro</span><span><i style="background:#ff7a8a"></i>Prejuízo</span><span id="lcghost"><i style="background:#ffffff45"></i>Lucro ontem até este horário (tracejado)</span></div></div>
  <div class="score" id="lcsum"></div>
  <div class="lc-wrap"><svg class="lc-svg" id="lcchart" preserveAspectRatio="none"></svg><div class="lc-tip" id="lctip"></div></div>
 </div>
@@ -664,7 +664,7 @@ function renderLucro(){const el=$('lcchart');if(!el||!(ready.s&&ready.v))return;
   if(single){const S=daySeries(view,a);pts=S.pts;isT=S.isT;x1=864e5;xl=hm;
     let bi=-1,bv=0;S.hs.forEach((v,i)=>{if(v>bv){bv=v;bi=i}});
     if(bi>=0){const ms=Math.min((bi+1)*36e5,pts[pts.length-1].x);const p=pts.reduce((x,y)=>Math.abs(y.x-ms)<Math.abs(x.x-ms)?y:x);pk={p,t:`🔥 Maior gasto ${pad(bi)}h · ${brl0(bv)}`}}
-    if(isT)ghost=daySeries(view,addD(a,-1)).pts}
+    if(isT){const lx=pts[pts.length-1].x;ghost=daySeries(view,addD(a,-1)).pts.filter(p=>p.x<=lx)}}
   else{const M=multiSeries(view,a,b);pts=M.pts;x1=Math.max(1,pts.length-1);xl=x=>fd(pts[Math.round(x)].d);
     let bd=null;M.daily.forEach(d=>{if(!bd||d.sp>bd.sp)bd=d});if(bd&&bd.sp>0){const p=pts.find(x=>x.d===bd.d);pk={p,t:`🔥 Maior gasto ${fd(bd.d)} · ${brl0(bd.sp)}`}}}
   const last=pts[pts.length-1],all=pts.flatMap(p=>[p.rev,p.sp,p.pr]).concat(ghost?ghost.map(p=>p.pr):[]);
