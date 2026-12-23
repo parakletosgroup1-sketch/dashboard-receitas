@@ -864,7 +864,20 @@ async function startFirebase(){
   getDocs(collection(db,'products')).then(sn=>{sn.docs.forEach(d=>extraProducts[d.id]=d.data());sched()}).catch(()=>{});
   // AO VIVO: só as sessões de hoje
   onSnapshot(query(collection(db,'lp_sessions'),where('lastActivity','>=',B(ks,t0)),orderBy('lastActivity','desc'),limit(4000)),n=>{live=n.docs.map(d=>({id:d.id,...d.data()}));detectSessions(live);ready.s=true;sched()},fail);
-  onSnapshot(query(collection(db,'sales'),where('createdAt','>=',B(kv,h0)),orderBy('createdAt','desc'),limit(4000)),n=>{sales=n.docs.map(d=>norm({id:d.id,...d.data()}));detectSales(sales);const was=ready.v;ready.v=true;sched();if(!was)afterReady()},fail);
+  // VENDAS: ao vivo só os últimos 3 dias; os dias anteriores vêm um a um e ficam guardados no aparelho (economiza leituras do Firebase)
+  let liveSales=[];const oldSales=new Map();
+  const mergeSales=()=>{const m=new Map();oldSales.forEach(a=>a.forEach(x=>m.set(x.id,x)));liveSales.forEach(x=>m.set(x.id,x));sales=[...m.values()].sort((a,b)=>(toDate(b.createdAt)||0)-(toDate(a.createdAt)||0))};
+  const l0=dStart(addD(todayK(),-2));
+  onSnapshot(query(collection(db,'sales'),where('createdAt','>=',B(kv,l0)),orderBy('createdAt','desc'),limit(8000)),n=>{liveSales=n.docs.map(d=>norm({id:d.id,...d.data()}));mergeSales();detectSales(liveSales);const was=ready.v;ready.v=true;sched();if(!was)afterReady()},fail);
+  const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('dash_sales',1);r.onupgradeneeded=()=>r.result.createObjectStore('days');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+    async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('days').objectStore('days').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
+    async set(k,v){try{const d=await this.open();d.transaction('days','readwrite').objectStore('days').put(v,k)}catch(e){}}};
+  (async()=>{const days=[];for(let i=3;i<=CFG.historyDays+5;i++)days.push(addD(todayK(),-i));const need=[];
+    for(const d of days){const c=await IDB.get('v1_'+d);if(c&&c.at>=dStart(addD(d,4)).getTime()){oldSales.set(d,c.rows.map(x=>norm(x)))}else need.push(d)}
+    if(oldSales.size){mergeSales();sched()}
+    const one=async d=>{try{const sn=await getDocs(query(collection(db,'sales'),where('createdAt','>=',B(kv,dStart(d))),where('createdAt','<',B(kv,dStart(addD(d,1))))));
+      const rows=sn.docs.map(x=>({id:x.id,...x.data()}));oldSales.set(d,rows.map(x=>norm(x)));IDB.set('v1_'+d,{at:Date.now(),rows:JSON.parse(JSON.stringify(rows))})}catch(e){fail(e)}};
+    for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(one));mergeSales();sched()}})();
   onSnapshot(query(collection(db,'ad_spend'),where('date','>=',addD(todayK(),-70))),n=>{n.docs.forEach(d=>{const x=d.data();if(x.product&&x.date)spend.set(HK(x.product,x.date),Number(x.amount)||0)});if(document.activeElement!==$('spend'))syncSpendInput();sched()},()=>{});
   onSnapshot(query(collection(db,'meta_daily'),where('date','>=',addD(todayK(),-70))),n=>{n.docs.forEach(d=>{const x=d.data();if(x.product&&x.date)metaD.set(HK(x.product,x.date),x)});sched()},()=>{});
   onSnapshot(query(collection(db,'daily_reports'),orderBy('createdAt','desc'),limit(20)),n=>{aiReports=n.docs.map(d=>d.data());sched()},()=>{});
