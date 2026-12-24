@@ -580,12 +580,12 @@ function spark(vals,color){if(!vals||vals.length<2||!vals.some(v=>v))return'';co
 function series(p,per,f){const[a,b]=period(per);if(a===b){const h=hourly(p,a),lim=a===todayK()?new Date().getHours()+1:24;let acc=0;return h[f==='n'?'n':f==='spend'?'spend':'rev'].slice(0,lim).map(x=>acc+=x)}
   return daysIn(a,b).map(d=>{const s=stats(p,[d,d]);return f==='n'?s.sales:f==='spend'?s.spend:f==='profit'?s.profit:f==='net'?s.rev:s.gross})}
 
-function render(){if(!(ready.s&&ready.v))return;
+function render(){if(!(ready.s&&ready.v&&(ready.m||Date.now()-T_START>8000)))return;
   const ks=productKeys();if(view!==ALL&&!ks.includes(view))view=ALL;
   const ac=colorOf(view);document.documentElement.style.setProperty('--ac',ac);document.documentElement.style.setProperty('--ac2',ac+'33');
   renderPicker();const isC=String(PER).startsWith('c:');document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER||(isC&&b.dataset.p==='custom')));$('crange').classList.toggle('hidden',!isC);if(isC){const[a,b]=period(PER);$('cfrom').value=a;$('cto').value=b}
   $('sub').textContent=view===ALL?'Todas as ofertas somadas · lucro, vendas, funil e Meta':pinfo(view).name+' · lucro, vendas, funil e Meta';
-  $('upd').innerHTML='atualizado às <b>'+new Date().toLocaleTimeString('pt-BR')+'</b>';
+  $('upd').innerHTML='atualizado às <b>'+new Date().toLocaleTimeString('pt-BR')+'</b>'+(HIST.need&&HIST.done<HIST.need?' · <span style="color:var(--warn)">⏳ carregando histórico '+Math.round(HIST.done/HIST.need*100)+'% (dias antigos ainda incompletos)</span>':'');
   const ml=[...metaD.values()].map(m=>toDate(m.updatedAt)).filter(Boolean).sort((x,y)=>y-x)[0];
   $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>':'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
   document.title=(view===ALL?'Todas as ofertas':pinfo(view).name)+' — Visão geral';
@@ -998,7 +998,8 @@ async function backfill(){const t=todayK(),need=[];
   sched()}
 
 /* =================== FONTE DE DADOS =================== */
-let api={};
+let api={};const T_START=Date.now();const HIST={need:0,done:0};setTimeout(()=>{dataVer++;render()},8500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dataVer++;render()}});
 
 async function startFirebase(){
   const A=await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
@@ -1027,12 +1028,12 @@ async function startFirebase(){
     async set(k,v){try{const d=await this.open();d.transaction('days','readwrite').objectStore('days').put(v,k)}catch(e){}}};
   (async()=>{const days=[];for(let i=3;i<=CFG.historyDays+5;i++)days.push(addD(todayK(),-i));const need=[];
     for(const d of days){const c=await IDB.get('v1_'+d);if(c&&c.at>=dStart(addD(d,4)).getTime()){oldSales.set(d,c.rows.map(x=>norm(x)))}else need.push(d)}
-    if(oldSales.size){mergeSales();sched()}
+    HIST.need=need.length;HIST.done=0;if(oldSales.size){mergeSales();sched()}
     const one=async d=>{try{const sn=await getDocs(query(collection(db,'sales'),where('createdAt','>=',B(kv,dStart(d))),where('createdAt','<',B(kv,dStart(addD(d,1))))));
-      const rows=sn.docs.map(x=>({id:x.id,...x.data()}));oldSales.set(d,rows.map(x=>norm(x)));IDB.set('v1_'+d,{at:Date.now(),rows:JSON.parse(JSON.stringify(rows))})}catch(e){fail(e)}};
-    for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(one));mergeSales();sched()}})();
+      const rows=sn.docs.map(x=>({id:x.id,...x.data()}));oldSales.set(d,rows.map(x=>norm(x)));IDB.set('v1_'+d,{at:Date.now(),rows:JSON.parse(JSON.stringify(rows))})}catch(e){fail(e)}HIST.done++};
+    for(let i=0;i<need.length;i+=8){await Promise.all(need.slice(i,i+8).map(one));mergeSales();sched()}})();
   onSnapshot(query(collection(db,'ad_spend'),where('date','>=',addD(todayK(),-70))),n=>{n.docs.forEach(d=>{const x=d.data();if(x.product&&x.date)spend.set(HK(x.product,x.date),Number(x.amount)||0)});if(document.activeElement!==$('spend'))syncSpendInput();sched()},()=>{});
-  onSnapshot(query(collection(db,'meta_daily'),where('date','>=',addD(todayK(),-70))),n=>{n.docs.forEach(d=>{const x=d.data();if(x.product&&x.date)metaD.set(HK(x.product,x.date),x)});sched()},()=>{});
+  onSnapshot(query(collection(db,'meta_daily'),where('date','>=',addD(todayK(),-70))),n=>{n.docs.forEach(d=>{const x=d.data();if(x.product&&x.date)metaD.set(HK(x.product,x.date),x)});ready.m=true;sched()},()=>{ready.m=true});
   onSnapshot(query(collection(db,'daily_reports'),orderBy('createdAt','desc'),limit(20)),n=>{aiReports=n.docs.map(d=>d.data());sched()},()=>{});
   api.rangeSessions=async(a,b)=>{const sn=await getDocs(query(collection(db,'lp_sessions'),where('lastActivity','>=',B(ks,a)),where('lastActivity','<',B(ks,b)),orderBy('lastActivity','desc')));return sn.docs.map(d=>({id:d.id,...d.data()}))};
   api.saveSpend=(p,d,v)=>setDoc(doc(db,'ad_spend',p+'_'+d),{product:p,date:d,amount:v,updatedAt:new Date()});
