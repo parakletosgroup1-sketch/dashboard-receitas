@@ -137,6 +137,22 @@ body.compact .grid6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ubl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;padding:6px 0;border-bottom:1px solid #ffffff0d}.ubl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ubl span:last-child{white-space:nowrap;color:var(--mut)}.ubl b{color:var(--txt)}
 .ubw{margin-top:12px;font-size:12.5px;font-weight:700;background:#ffc14d14;border:1px solid #ffc14d40;border-radius:10px;padding:10px 12px;color:#ffe3a3}
 @media(max-width:640px){.cc-m b{font-size:14px}.cmpg{grid-template-columns:1fr}}
+.ocg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.oc{position:relative;border-radius:16px;padding:14px 16px;border:1px solid var(--line);border-top:5px solid var(--pc);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 22%,transparent),#ffffff06 60%);display:flex;flex-direction:column;gap:10px;min-width:0}
+.oc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.oc-n{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oc-f{font-size:30px;line-height:1}
+.oc-l small,.oc-m small{display:block;font-size:10px;color:var(--mut2);font-weight:800;text-transform:uppercase}.oc-l b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.oc-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.oc-m b{font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.oc-sh{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mut);font-weight:700}.oc-sh .share{flex:1}
+.fh-scroll{overflow-x:auto;margin-top:4px}.fh{min-width:640px}
+.fh-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.fh-h{padding:0 8px 6px;border-left:1px dashed #ffffff22}.fh-h:first-child{border-left:none}
+.fh-h small{display:block;font-size:10px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.fh-h b{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.fh-h span{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
+.fh-h.worst small{color:var(--down)}
+.fh-shape{position:relative;height:70px}.fh-shape svg{width:100%;height:100%;display:block}
+.fh-bd{position:absolute;top:50%;transform:translate(-50%,-50%);background:#140f33ee;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fh-bd.worst{border-color:var(--down);color:var(--down)}
 .lc-wrap{position:relative;margin-top:6px}
 .lc-svg{width:100%;display:block;touch-action:pan-y;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .lc-tip{position:absolute;pointer-events:none;background:#140f33f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3;line-height:1.5}
@@ -236,6 +252,8 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 <div class="grid6" id="cards"></div>
 <div class="pills fo" id="pills"></div>
 
+<div class="card" id="offercard"><div class="ct" style="font-size:18px">🏷️ Por oferta</div><div class="cs">Cada oferta com a sua cor · ordenado pelo lucro</div><div class="ocg" id="offers"></div></div>
+
 <div class="card" id="goalcard">
  <div class="goal-top"><div><div class="ct">🎯 Meta de faturamento do dia</div><div class="cs" id="goalsub">—</div></div><div id="goalctl"><button class="gbtn" id="goaledit">✏️ Meta</button></div></div>
  <div class="gbar"><i id="gfill"></i><span id="gmark"></span></div>
@@ -266,10 +284,14 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 
 <div class="g3" id="hls"></div>
 
-<div class="card"><div class="ct">🔻 Funil de vendas</div><div class="cs">Da visita na página até a venda aprovada · a etapa com maior perda fica em vermelho</div><div class="fu" id="funnel"></div><div class="fu-foot" id="fufoot"></div></div>
+<div class="card fo"><div class="hh-top"><div><div class="ct">🕵️ Espião ao vivo</div><div class="cs"><b id="spy-count">0</b> pessoas hoje</div></div>
+<div class="tabs"><button class="tab active" data-f="all">Todos</button><button class="tab" data-f="online">🟢 Online</button><button class="tab" data-f="checkout">Checkout</button><button class="tab" data-f="sale">Vendas</button></div></div>
+<div class="ga" id="spy-grid"><div class="empty">Conectando…</div></div></div>
 
-<div class="card"><div class="hh-top"><div><div class="ct">🎬 Criativos com histórico</div><div class="cs">ROI de cada semana (líquido ÷ gasto com imposto) · passe o dedo/mouse na semana para ver gasto, vendas e lucro · cor = oferta</div></div><button class="gbtn" id="crhmore" style="display:none">Ver todos</button></div>
- <div class="crh-wrap"><table class="tb crh" id="crh"></table></div></div>
+<div class="card fo"><div class="hh-top"><div class="ct">💰 Últimas compras</div><select id="sales-filter" class="ibtn"><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7d" selected>7 dias</option><option value="30d">30 dias</option></select></div>
+<div class="cs" style="margin-top:4px">Toque numa venda para ver o caminho do comprador</div><div id="sales-list" style="display:flex;flex-direction:column;gap:7px;max-height:480px;overflow-y:auto;margin-top:14px"></div></div>
+
+<div class="card"><div class="ct">🔻 Funil de vendas</div><div class="cs">Da visita até a venda aprovada · entre as etapas, quanto passou · a maior perda fica em vermelho</div><div id="funnel"></div><div class="fu-foot" id="fufoot"></div></div>
 
 <div class="card"><div class="ct">🛍️ Upsell e order bump</div><div class="cs">Quanto cada venda rende a mais · período selecionado</div><div id="ubbox"></div></div>
 
@@ -278,16 +300,10 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
  <div class="card"><div class="ct">De onde vem o lucro</div><div class="cs">Faturamento bruto até o lucro real</div><div class="pl" id="profit"></div></div>
 </div>
 
-<div class="card fo" id="offercard"><div class="ct">Por oferta</div><div class="cs">Cada oferta com a sua cor</div><div class="scroll"><table class="tb" id="offers"></table></div></div>
 
 <div class="card"><div class="ct">🧭 O que olhar agora</div><div class="cs">Os pontos mais importantes do período</div><div class="ins" id="ins"></div></div>
 
-<div class="card fo"><div class="hh-top"><div><div class="ct">🕵️ Espião ao vivo</div><div class="cs"><b id="spy-count">0</b> pessoas hoje</div></div>
-<div class="tabs"><button class="tab active" data-f="all">Todos</button><button class="tab" data-f="online">🟢 Online</button><button class="tab" data-f="checkout">Checkout</button><button class="tab" data-f="sale">Vendas</button></div></div>
-<div class="ga" id="spy-grid"><div class="empty">Conectando…</div></div></div>
 
-<div class="card fo"><div class="hh-top"><div class="ct">💰 Últimas compras</div><select id="sales-filter" class="ibtn"><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7d" selected>7 dias</option><option value="30d">30 dias</option></select></div>
-<div class="cs" style="margin-top:4px">Toque numa venda para ver o caminho do comprador</div><div id="sales-list" style="display:flex;flex-direction:column;gap:7px;max-height:480px;overflow-y:auto;margin-top:14px"></div></div>
 
 <details class="card fo"><summary>📚 Mais análises · criativos, campanhas, conjuntos, vídeos, dia da semana, dia a dia, resumo do Claude</summary>
 <div style="display:flex;flex-direction:column;gap:22px;margin-top:16px">
@@ -673,20 +689,22 @@ function renderHighlights(){const s=stats(view,PER,curCut(PER)),lbl={today:'hoje
     card('🏆 Criativo campeão','g',champ,o=>o.sp?`Vale <b>modelar</b>: cada R$ 1 gasto voltou ${brl(o.rev/o.sp)}.`:`Vale <b>modelar</b>: converte ${pct(o.v,o.l,1)} de quem chega.`,'Ainda sem vendas ligadas a um criativo.')+
     card('⚠️ Criativo que não está performando','r',weak,o=>o.sp?(o.v?`Custo por venda de ${brl(o.sp/o.v)}, acima do ideal. Avalie pausar.`:`Gastou ${brl0(o.sp)} sem nenhuma venda. <b>Candidato a pausar.</b>`):(o.v?`Converte só ${pct(o.v,o.l,1)} de ${Math.round(o.l)} visitas.`:`${Math.round(o.l)} visitas e nenhuma venda. <b>Candidato a pausar.</b>`),'Nenhum criativo fraco com volume suficiente para avaliar.')}
 
-function renderFunnel2(){const s=stats(view,PER,curCut(PER)),st=[];
-  st.push(['Visitas na página',s.st[0],'entraram na página'],['Interessados',s.st[2],'rolaram até a metade'],['Viram os planos',s.st[5],'chegaram na oferta'],['Início de checkout',s.chk,'clicaram em comprar'],['Pedidos gerados',s.pixGen+s.cardPaid,'Pix gerado ou cartão'],['Vendas aprovadas',s.sales,'pagamento confirmado']);
-  const n=st.length,top=st[0][1]||0,Wd=i=>100-i*(56/(n-1));let wi=-1,wv=0;
+function renderFunnel2(){const s=stats(view,PER,curCut(PER));
+  const st=[['Visitas',s.st[0]],['Interessados',s.st[2]],['Viram planos',s.st[5]],['Checkout',s.chk],['Pedidos',s.pixGen+s.cardPaid],['Aprovadas',s.sales]];
+  const n=st.length,top=st[0][1]||0,f0=v=>Math.round(v).toLocaleString('pt-BR');let wi=-1,wv=0;
   for(let i=1;i<n;i++){const p=st[i-1][1];if(p<10)continue;const d=1-st[i][1]/p;if(d>wv){wv=d;wi=i}}
-  const f0=v=>Math.round(v).toLocaleString('pt-BR');
-  $('funnel').innerHTML=st.map(([l,v,x],i)=>{const w=Wd(i),w2=i<n-1?Wd(i+1):w-6,ins=((w-w2)/2/w*100).toFixed(2),mix=Math.round(100-i/(n-1)*100);
-    const cost=s.spend>0&&v>0&&i>0?`custo ${brl(s.spend/v)} cada`:'';
-    return `<div class="fu-row${i===wi?' worst':''}"><div class="fu-l"><b>${l}</b><small>${x}</small></div>
-    <div class="fu-c"><div class="fu-bar" style="width:${w}%;clip-path:polygon(0 0,100% 0,${100-ins}% 100%,${ins}% 100%);background:color-mix(in srgb,var(--ac) ${mix}%,#3ee6a0)"><b>${f0(v)}</b><span>${i?pct(v,top,1)+' do topo':'100%'}</span></div></div>
-    <div class="fu-r">${i?`<b>${pct(v,st[i-1][1],1)}</b><small>${i===wi?'⚠️ maior perda':'da etapa anterior'}</small>`:'<b>início</b><small>&nbsp;</small>'}<small>${cost}</small></div></div>`}).join('');
+  const VW=n*100,VH=70,mid=VH/2,hh=st.map(([,v])=>Math.max(.12,top?Math.sqrt(Math.min(1,v/top)):.12)*(mid-2));
+  const P=[[0,hh[0]],...st.map((x,i)=>[(i+.5)*100,hh[i]]),[VW,hh[n-1]]];
+  let up=`M${P[0][0]} ${mid-P[0][1]}`,dn='';for(let i=1;i<P.length;i++){const[x0,h0]=P[i-1],[x1,h1]=P[i],cx=(x0+x1)/2;up+=`C${cx} ${mid-h0} ${cx} ${mid-h1} ${x1} ${mid-h1}`}
+  for(let i=P.length-1;i>0;i--){const[x0,h0]=P[i],[x1,h1]=P[i-1],cx=(x0+x1)/2;dn+=`C${cx} ${mid+h0} ${cx} ${mid+h1} ${x1} ${mid+h1}`}
+  const shape=`${up}L${P[P.length-1][0]} ${mid+P[P.length-1][1]}${dn}Z`;
+  let lines='';for(let i=1;i<n;i++)lines+=`<line x1="${i*100}" x2="${i*100}" y1="0" y2="${VH}" stroke="#ffffff22" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>`;
+  const heads=st.map(([l,v],i)=>`<div class="fh-h${i===wi?' worst':''}"><small>${l}</small><b>${f0(v)}</b><span>${i?pct(v,top,1)+' do topo':'100%'}</span></div>`).join('');
+  const badges=st.slice(1).map(([,v],k)=>{const i=k+1;return `<div class="fh-bd${i===wi?' worst':''}" style="left:${i/n*100}%">${i===wi?'⚠️ ':''}${pct(v,st[i-1][1],0)}</div>`}).join('');
+  $('funnel').innerHTML=`<div class="fh-scroll"><div class="fh" style="--n:${n}"><div class="fh-row">${heads}</div>
+   <div class="fh-shape"><svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none"><defs><linearGradient id="fhg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" stop-color="#3ee6a0"/></linearGradient></defs><path d="${shape}" fill="url(#fhg)" opacity=".92"/>${lines}</svg>${badges}</div></div></div>`;
   const vis=s.st[0];
-  $('fufoot').innerHTML=`<div><b>${pct(s.sales,vis,2)}</b>conversão da página (vendas ÷ visitas)</div><div><b>${pct(s.sales,s.chk,1)}</b>checkout → venda</div><div><b>${s.spend&&vis?brl(s.spend/vis):'—'}</b>custo por visita</div><div><b>${s.spend&&s.chk?brl(s.spend/s.chk):'—'}</b>custo por IC</div><div><b>${s.cpa?brl(s.cpa):'—'}</b>CPA</div>`+(s.meta.has&&s.meta.lclk>0?`<div><b>${f0(s.meta.lclk)}</b>cliques no link (Meta)</div>`:'')}
-
-
+  $('fufoot').innerHTML=`<div><b>${pct(s.sales,vis,2)}</b>conversão da página</div><div><b>${pct(s.sales,s.chk,1)}</b>checkout → venda</div><div><b>${s.spend&&vis?brl(s.spend/vis):'—'}</b>custo por visita</div><div><b>${s.spend&&s.chk?brl(s.spend/s.chk):'—'}</b>custo por IC</div><div><b>${s.cpa?brl(s.cpa):'—'}</b>CPA</div>`}
 // ===== v10: campanhas ao vivo, meta do dia, criativos com histórico, upsell/bump =====
 // cache para dias que já fecharam (não precisa recalcular a cada venda)
 const HC={k:'',m:new Map()};
@@ -871,9 +889,13 @@ function renderProfit(){const s=stats(view,PER,curCut(PER)),tax=s.spend-s.spendN
   <div class="tot"><span>Lucro real</span><span class="${s.profit>=0?'up':'down'}">${brl(s.profit)}</span></div>`}
 
 function renderOffers(){const show=view===ALL;$('offercard').classList.toggle('hidden',!show);if(!show)return;
-  const ks=productKeys(),rows=ks.map(k=>({k,s:stats(k,PER,curCut(PER))})).filter(x=>x.s.gross||x.s.spend||x.s.leads),T=rows.reduce((a,x)=>a+x.s.rev,0);
-  $('offers').innerHTML=`<thead><tr><th>Oferta</th><th class="n">Vendas</th><th class="n">Líquido</th><th class="n">Anúncios + imposto</th><th class="n">Lucro</th><th class="n">ROI</th><th>Participação</th></tr></thead><tbody>`+
-   (rows.length?rows.map(({k,s})=>`<tr><td><span class="dot" style="background:${colorOf(k)};margin-right:8px"></span>${esc(pinfo(k).name)}</td><td class="n">${s.sales}</td><td class="n">${brl(s.rev)}</td><td class="n">${s.spend?brl(s.spend):'—'}</td><td class="n ${s.profit>=0?'up':'down'}">${brl(s.profit)}</td><td class="n">${s.roi!=null?(1+s.roi).toFixed(2).replace('.',','):'—'}</td><td><div class="share"><i style="width:${T?s.rev/T*100:0}%;background:${colorOf(k)}"></i></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sem movimento no período</td></tr>')+'</tbody>'}
+  const ks=productKeys(),rows=ks.map(k=>({k,s:stats(k,PER,curCut(PER))})).filter(x=>x.s.gross||x.s.spend).sort((a,b)=>b.s.profit-a.s.profit),T=rows.reduce((a,x)=>a+x.s.rev,0);
+  const fc=r=>r==null?'🤔':r>=1.4?'😄':r>=1.2?'🙂':r>=1.0?'😐':'☹️';
+  $('offers').innerHTML=rows.length?rows.map(({k,s})=>{const c=colorOf(k),pi=pinfo(k),roi=s.spend?s.rev/s.spend:null,sh=T?s.rev/T*100:0;
+    return `<div class="oc" style="--pc:${c}"><div class="oc-top"><div class="oc-n">${esc(pi.icon||'')} ${esc(pi.name)}</div><div class="oc-f">${fc(roi)}</div></div>
+     <div class="oc-l"><small>Lucro</small><b class="${s.profit>=0?'up':'down'}">${brl0(s.profit)}</b></div>
+     <div class="oc-m"><div><small>ROI</small><b>${roi!=null?roi.toFixed(2).replace('.',','):'—'}</b></div><div><small>Vendas</small><b>${s.sales}</b></div><div><small>Líquido</small><b>${brl0(s.rev)}</b></div><div><small>Gasto</small><b>${s.spend?brl0(s.spend):'—'}</b></div><div><small>CPA</small><b>${s.cpa?brl(s.cpa):'—'}</b></div></div>
+     <div class="oc-sh"><div class="share"><i style="width:${sh}%;background:${c}"></i></div><span>${sh.toFixed(0)}% do faturamento</span></div></div>`}).join(''):'<div class="empty">Sem movimento no período</div>'}
 
 function renderIns(){const ps=view===ALL?productKeys():[view];let all=[];ps.forEach(k=>insights(k).forEach(i=>all.push({...i,tx:(view===ALL?`<span class="dot" style="background:${colorOf(k)};margin-right:6px"></span>`:'')+i.tx})));
   const ord={bad:0,warn:1,good:2,info:3};all=all.filter(i=>i.lv!=='info').sort((a,b)=>ord[a.lv]-ord[b.lv]).slice(0,4);
@@ -968,7 +990,6 @@ const setC=()=>{const a=$('cfrom').value,b=$('cto').value;if(a&&b){PER='c:'+a+':
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;LS.set('v7_mode',MODE);render()};
 $('hhm').onclick=e=>{const b=e.target.closest('button');if(!b)return;HHM=b.dataset.m;renderHourly()};
 $('cmpsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;CMPS=b.dataset.s;LS.set('v11_cmps',CMPS);renderCamps()};
-$('crhmore').onclick=()=>{CRALL=!CRALL;renderCrHist()};
 $('goalctl').onclick=e=>{if(e.target.id==='goaledit'){$('goalctl').innerHTML=`<span class="gedit"><input id="goalin" inputmode="numeric" placeholder="ex: 10000" value="${getGoal()||''}"><button class="gbtn" id="goalok">Salvar</button></span>`;$('goalin').focus();return}
   if(e.target.id==='goalok'){const v=Number(String($('goalin').value).replace(/\./g,'').replace(',','.'))||0;LS.set(goalKey(),String(v));$('goalctl').innerHTML='<button class="gbtn" id="goaledit">✏️ Meta</button>';renderGoal()}};
 setInterval(()=>{if(!document.hidden){renderGoal();if(PER==='today')renderCamps()}},60000);
