@@ -764,8 +764,9 @@ function budHtml(id){if(!BUD.pin||!id)return'';const b=BUD.data[id];
   if(b.erro)return`<div class="cc-b"><span class="bud-err">${esc(b.erro)}</span></div>`;
   if(b.type==='lifetime')return`<div class="cc-b"><span class="mut">Orçamento total — mude pelo Gerenciador</span></div>`;
   const m=BUD.msg[id],p=BUD.pending&&BUD.pending.id===id?BUD.pending:null,lbl=(b.type==='abo'?`ABO · ${b.adsets.length} conj.`:'CBO')+(BUD.base&&BUD.base[id]?` · base ${brl(BUD.base[id].daily)}`:'');
-  let act=`<button data-bact="pct" data-id="${id}" data-v="-20">−20%</button><button data-bact="pct" data-id="${id}" data-v="20">+20%</button><button data-bact="pct" data-id="${id}" data-v="30">+30%</button><button data-bact="pct" data-id="${id}" data-v="50">+50%</button><button data-bact="pct" data-id="${id}" data-v="100">+100%</button>${b.type==='cbo'?`<button data-bact="edit" data-id="${id}">✏️</button>`:''}`;
+  let act=`<button data-bact="pct" data-id="${id}" data-v="-20">−20%</button><button data-bact="pct" data-id="${id}" data-v="20">+20%</button><button data-bact="pct" data-id="${id}" data-v="30">+30%</button><button data-bact="pct" data-id="${id}" data-v="50">+50%</button><button data-bact="pct" data-id="${id}" data-v="100">+100%</button>${b.type==='cbo'?`<button data-bact="edit" data-id="${id}">✏️</button>`:''}${BUD.base&&BUD.base[id]&&Math.abs(b.daily-BUD.base[id].daily)>.009?`<button data-bact="rb" data-id="${id}" title="voltar pra base">↩ base</button>`:''}`;
   if(p&&p.edit)act=`<input class="bud-in" id="budv_${id}" inputmode="decimal" value="${b.daily.toFixed(2).replace('.',',')}"><button class="ok" data-bact="okset" data-id="${id}">Salvar</button><button data-bact="cancel">✕</button>`;
+  else if(p&&p.rb)act=`<span class="bud-q">${brl(b.daily)} → <b>${brl(BUD.base[id].daily)}</b> (base)</span><button class="ok" data-bact="okrb" data-id="${id}">Voltar</button><button data-bact="cancel">✕</button>`;
   else if(p)act=`<span class="bud-q">${brl(b.daily)} → <b>${brl(b.daily*(1+p.pct/100))}</b> (${p.pct>0?'+':''}${p.pct}%)${p.pct>=100?' ⚠️ dobra o orçamento':''}</span><button class="ok" data-bact="okpct" data-id="${id}">Confirmar</button><button data-bact="cancel">✕</button>`;
   if(BUD.busy===id)act=`<span class="mut">mudando na Meta…</span>`;
   return`<div class="cc-b"><div class="bud-v"><small>Orçamento/dia · ${lbl}</small><b>${brl(b.daily)}</b></div><div class="bud-a">${act}</div>${m?`<div class="bud-m ${m.ok?'up':'bud-err'}">${esc(m.t)}</div>`:''}</div>`}
@@ -781,6 +782,10 @@ function budClick(e){const b=e.target.closest('[data-bact]');if(!b)return;const 
     (async()=>{try{const{ok,j}=m==='save'?await budCall({action:'saveBase',ids:BUD.ids}):await budCall({action:'reset'});
       if(ok){if(m==='save'){BUD.base=j.base;BUD.baseAt=j.at;BUD.bmsg='✅ base salva'}else{const er=(j.changes||[]).filter(x=>x.erro);BUD.bmsg=er.length?'⚠️ '+er.length+' com erro: '+er[0].erro:'✅ '+(j.changes||[]).length+' campanha(s) voltaram pra base';BUD.at=0;BUD.tried=0}}else BUD.bmsg=j.erro||'não deu certo'}catch(e){BUD.bmsg='sem conexão com o servidor'}
       BUD.bbusy=false;renderCamps();setTimeout(()=>{BUD.bmsg='';renderCamps()},15000)})();return}
+  if(a==='rb'){BUD.pending={id,rb:true};renderCamps();return}
+  if(a==='okrb'){BUD.busy=id;BUD.pending=null;renderCamps();(async()=>{try{const{ok,j}=await budCall({action:'reset',id});const c=(j.changes||[])[0];
+      if(ok&&c&&!c.erro){BUD.data[id]={...BUD.data[id],daily:c.to};BUD.msg[id]={ok:1,t:`✅ ${brl(c.from)} → ${brl(c.to)} (base) na Meta`};BUD.at=0;BUD.tried=0}else if(ok&&!c)BUD.msg[id]={ok:1,t:'já estava na base'};else BUD.msg[id]={ok:0,t:(c&&c.erro)||j.erro||'não deu certo'}}catch(e){BUD.msg[id]={ok:0,t:'sem conexão com o servidor'}}
+      BUD.busy=null;renderCamps();setTimeout(()=>{delete BUD.msg[id];renderCamps()},12000)})();return}
   if(a==='pct'){BUD.pending={id,pct:Number(b.dataset.v)}}
   else if(a==='edit'){BUD.pending={id,edit:true}}
   else if(a==='cancel'){BUD.pending=null}
