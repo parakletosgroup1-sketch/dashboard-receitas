@@ -243,9 +243,9 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 </div>
 
 <div class="card" id="cmpcard">
- <div class="hh-top"><div><div class="ct">📣 Campanhas ao vivo</div><div class="cs" id="cmpsub">—</div></div><div class="mini-seg" id="cmpsort"><button data-s="profit" class="on">Lucro</button><button data-s="roi">ROI</button><button data-s="spend">Gasto</button></div></div>
+ <div class="hh-top"><div><div class="ct">📣 Campanhas ao vivo</div><div class="cs" id="cmpsub">—</div></div><div class="mini-seg" id="cmpsort"><button data-s="roi" class="on">ROI</button><button data-s="profit">Lucro</button><button data-s="spend">Gasto</button></div></div>
  <div class="cmpg" id="cmpg"></div>
- <div class="cs" style="margin:10px 0 0">😄 ROI ≥ 1,4 · 🙂 1,2–1,4 · 😐 1,0–1,2 · ☹️ abaixo de 1,0 (prejuízo). O conselho de orçamento olha os 4 últimos dias fechados: ⬆️ 2 dias com ROI ≥ 1,3 · ⬇️ ontem abaixo de 1,15 · ⛔ 4 dias seguidos no prejuízo.</div>
+ <div class="cs" style="margin:10px 0 0">😄 ROI ≥ 1,4 · 🙂 1,2–1,4 · 😐 1,0–1,2 · ☹️ abaixo de 1,0 (prejuízo). ⛔ aparece quando a campanha fica 4 dias seguidos no prejuízo — hora de pausar.</div>
 </div>
 
 <div class="card" id="lccard">
@@ -717,7 +717,7 @@ function campAdvice(name){const t=todayK(),ds=[1,2,3,4].map(i=>addD(t,-i));
   if(y&&y.sp>=30&&y.roi<1.15){const nb=h.filter(bad).length;return{h,k:'down',ic:'⬇️',t:nb>=3?`Melhor abaixar o orçamento — ${nb} dias ruins nos últimos 4`:'Melhor abaixar o orçamento (−30%)'}}
   return{h,k:'hold',ic:'⏸️',t:'Segura o orçamento como está'}}
 
-let CMPS=LS.get('v10_cmps')||'profit';
+let CMPS=LS.get('v11_cmps')||'roi';
 function renderCamps(){try{const el=$('cmpg');if(!el)return;
   const s=stats(view,PER,curCut(PER)),own=owners().cp,isT=PER==='today';
   const hrs=isT?Math.max(.25,msDay(new Date())/36e5):Math.max(1,s.days*24);
@@ -735,7 +735,7 @@ function renderCamps(){try{const el=$('cmpg');if(!el)return;
       <div class="cc-m"><div><small>ROAS</small><b>${f2(o.roas)}</b></div><div><small>ROI</small><b class="${roiCls(o.roi)}">${f2(o.roi)}</b></div><div><small>Lucro</small><b class="${o.pr>=0?'up':'down'}">${brl0(o.pr)}</b></div><div><small>Lucro/hora</small><b class="${ph>=0?'up':'down'}">${brl0(ph)}</b></div></div>
       <div class="cc-s">${brl0(o.sp)} gasto · ${o.v} venda${o.v===1?'':'s'} · CPA ${o.v?brl(o.sp/o.v):'—'}</div>
       <div class="cc-h"><span>últimos 4 dias</span>${dots}</div>
-      <div class="cc-a ${a.k}">${a.ic} ${a.t}</div></div>`}).join('')}catch(e){console.error('renderCamps',e)}}
+      ${a.k==='stop'?`<div class="cc-a stop">${a.ic} ${a.t}</div>`:''}</div>`}).join('')}catch(e){console.error('renderCamps',e)}}
 
 // meta de faturamento do dia (bruto, sempre hoje)
 const goalKey=()=>'v10_goal_'+view;
@@ -967,7 +967,7 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const setC=()=>{const a=$('cfrom').value,b=$('cto').value;if(a&&b){PER='c:'+a+':'+b;LS.set('v7_per',PER);render()}};$('cfrom').onchange=setC;$('cto').onchange=setC;
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;LS.set('v7_mode',MODE);render()};
 $('hhm').onclick=e=>{const b=e.target.closest('button');if(!b)return;HHM=b.dataset.m;renderHourly()};
-$('cmpsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;CMPS=b.dataset.s;LS.set('v10_cmps',CMPS);renderCamps()};
+$('cmpsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;CMPS=b.dataset.s;LS.set('v11_cmps',CMPS);renderCamps()};
 $('crhmore').onclick=()=>{CRALL=!CRALL;renderCrHist()};
 $('goalctl').onclick=e=>{if(e.target.id==='goaledit'){$('goalctl').innerHTML=`<span class="gedit"><input id="goalin" inputmode="numeric" placeholder="ex: 10000" value="${getGoal()||''}"><button class="gbtn" id="goalok">Salvar</button></span>`;$('goalin').focus();return}
   if(e.target.id==='goalok'){const v=Number(String($('goalin').value).replace(/\./g,'').replace(',','.'))||0;LS.set(goalKey(),String(v));$('goalctl').innerHTML='<button class="gbtn" id="goaledit">✏️ Meta</button>';renderGoal()}};
