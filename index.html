@@ -603,7 +603,7 @@ function render(){if(!(ready.s&&ready.v&&(ready.m||Date.now()-T_START>8000)))ret
   $('sub').textContent=view===ALL?'Todas as ofertas somadas · lucro, vendas, funil e Meta':pinfo(view).name+' · lucro, vendas, funil e Meta';
   $('upd').innerHTML='atualizado às <b>'+new Date().toLocaleTimeString('pt-BR')+'</b>'+(HIST.need&&HIST.done<HIST.need?' · <span style="color:var(--warn)">⏳ carregando histórico '+Math.round(HIST.done/HIST.need*100)+'% (dias antigos ainda incompletos)</span>':'');
   const ml=[...metaD.values()].map(m=>toDate(m.updatedAt)).filter(Boolean).sort((x,y)=>y-x)[0];
-  $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>':'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
+  $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>'+(()=>{const m=Math.floor((Date.now()-ml)/6e4);return m>=1?` <span style="color:${m>8?'var(--warn)':'var(--mut)'}">(há ${m} min)</span>`:' <span style="color:var(--up)">(agora)</span>'})():'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
   document.title=(view===ALL?'Todas as ofertas':pinfo(view).name)+' — Visão geral';
   document.body.classList.toggle('compact',MODE==='c');document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
   renderLive();renderSignals();renderCards();renderGoal();renderCamps();renderLucro();renderHourly();renderHighlights();renderFunnel2();renderCrHist();renderUpBump();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
@@ -1003,7 +1003,7 @@ setInterval(()=>{if(!document.hidden&&ready.s)renderLive()},5000);
 $('spend-date').value=todayK();updSndBtn();
 // pede para a Vercel puxar os dados da Meta (a cada 10 min enquanto o painel estiver aberto)
 function metaSync(){if(DEMO||!CFG.metaSyncUrl)return;fetch(CFG.metaSyncUrl+(CFG.metaSyncUrl.includes('?')?'&':'?')+'k='+encodeURIComponent(CFG.metaSyncKey)).catch(()=>{})}
-setTimeout(metaSync,3000);setInterval(metaSync,10*6e4);
+setTimeout(metaSync,3000);setInterval(()=>{if(!document.hidden)metaSync()},2*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)metaSync()});
 /* =================== HISTÓRICO (resumos por dia) =================== */
 function loadLocalHist(){try{const from=addD(todayK(),-CFG.historyDays);for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('v4_agg_'))continue;
   try{const g=JSON.parse(localStorage.getItem(k));if(g.date<from){localStorage.removeItem(k);continue}if(!hist.has(HK(g.product,g.date)))hist.set(HK(g.product,g.date),g)}catch(e){}}}catch(e){}}
