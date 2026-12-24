@@ -108,6 +108,35 @@ body.compact .grid6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fu-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .fu-foot>div{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:11.5px;color:var(--mut);font-weight:700}.fu-foot b{display:block;color:var(--txt);font-size:16px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.fu-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fu-c{grid-column:1/-1;order:3;margin-bottom:6px}.fu-bar{height:44px}.fu-r small:last-child{display:none}}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{background:#ffffff08;border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cc-p{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-p i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.cc-f{font-size:28px;line-height:1}
+.cc-n{font-size:14px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.cc-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cc-m small{display:block;font-size:10px;color:var(--mut2);font-weight:800;text-transform:uppercase}.cc-m b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-s{font-size:11.5px;color:var(--mut);font-weight:700}
+.cc-h{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:10.5px;color:var(--mut2);font-weight:800}.cc-h>span:first-child{margin-right:auto}
+.cd{min-width:34px;text-align:center;padding:2px 4px;border-radius:6px;background:#ffffff10;font-variant-numeric:tabular-nums}
+.cc-a{font-size:12px;font-weight:800;border-radius:10px;padding:7px 10px;background:#ffffff0d}
+.cc-a.up{background:#3ee6a01f;color:var(--up)}.cc-a.down{background:#ffc14d1f;color:var(--warn)}.cc-a.stop{background:#ff7a8a26;color:var(--down)}.cc-a.new{background:var(--ac2);color:#d6d0ff}
+.rg{color:var(--up)}.ry{color:#c7f36b}.ro{color:var(--warn)}.rr{color:var(--down)}
+.cd.rg{background:#3ee6a026}.cd.ry{background:#c7f36b1f}.cd.ro{background:#ffc14d26}.cd.rr{background:#ff7a8a26}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.gbtn{background:#ffffff0d;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:#d6d0ff;cursor:pointer}
+.gedit{display:flex;gap:6px;align-items:center}.gedit input{width:120px;background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--txt);font-weight:800}
+.gbar{position:relative;height:16px;border-radius:999px;background:#ffffff10;margin:4px 0 2px;overflow:visible}
+.gbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),#3ee6a0);transition:width .5s}.gbar i.lo{background:linear-gradient(90deg,var(--ac),#ffc14d)}.gbar i.win{background:linear-gradient(90deg,#3ee6a0,#a3e635)}
+.gbar span{position:absolute;top:-4px;width:3px;height:24px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px #fff8}
+.crh-wrap{overflow-x:auto}.crh{min-width:860px}
+.wk{display:inline-block;min-width:44px;padding:3px 6px;border-radius:7px;font-weight:800;background:#ffffff10}.wk.rg{background:#3ee6a026}.wk.ry{background:#c7f36b1f}.wk.ro{background:#ffc14d26}.wk.rr{background:#ff7a8a26}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.tg2{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;background:#ffffff10}.tg2.g{background:#3ee6a01f;color:var(--up)}.tg2.y{background:#ffc14d1f;color:var(--warn)}.tg2.r{background:#ff7a8a26;color:var(--down)}.tg2.n{background:var(--ac2);color:#d6d0ff}
+.ubc{width:100%;height:90px;display:block;margin-top:4px}
+.ubh{font-size:11px;font-weight:800;color:var(--mut2);text-transform:uppercase;margin-bottom:6px}
+.ubl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;padding:6px 0;border-bottom:1px solid #ffffff0d}.ubl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ubl span:last-child{white-space:nowrap;color:var(--mut)}.ubl b{color:var(--txt)}
+.ubw{margin-top:12px;font-size:12.5px;font-weight:700;background:#ffc14d14;border:1px solid #ffc14d40;border-radius:10px;padding:10px 12px;color:#ffe3a3}
+@media(max-width:640px){.cc-m b{font-size:14px}.cmpg{grid-template-columns:1fr}}
 .lc-wrap{position:relative;margin-top:6px}
 .lc-svg{width:100%;display:block;touch-action:pan-y;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .lc-tip{position:absolute;pointer-events:none;background:#140f33f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3;line-height:1.5}
@@ -207,6 +236,18 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 <div class="grid6" id="cards"></div>
 <div class="pills fo" id="pills"></div>
 
+<div class="card" id="goalcard">
+ <div class="goal-top"><div><div class="ct">🎯 Meta de faturamento do dia</div><div class="cs" id="goalsub">—</div></div><div id="goalctl"><button class="gbtn" id="goaledit">✏️ Meta</button></div></div>
+ <div class="gbar"><i id="gfill"></i><span id="gmark"></span></div>
+ <div class="score" id="gsum"></div>
+</div>
+
+<div class="card" id="cmpcard">
+ <div class="hh-top"><div><div class="ct">📣 Campanhas ao vivo</div><div class="cs" id="cmpsub">—</div></div><div class="mini-seg" id="cmpsort"><button data-s="profit" class="on">Lucro</button><button data-s="roi">ROI</button><button data-s="spend">Gasto</button></div></div>
+ <div class="cmpg" id="cmpg"></div>
+ <div class="cs" style="margin:10px 0 0">😄 ROI ≥ 1,4 · 🙂 1,2–1,4 · 😐 1,0–1,2 · ☹️ abaixo de 1,0 (prejuízo). O conselho de orçamento olha os 4 últimos dias fechados: ⬆️ 2 dias com ROI ≥ 1,3 · ⬇️ ontem abaixo de 1,15 · ⛔ 4 dias seguidos no prejuízo.</div>
+</div>
+
 <div class="card" id="lccard">
  <div class="hh-top"><div><div class="ct">📈 Lucro ao vivo</div><div class="cs" id="lcsub">Gasto, faturamento e lucro acumulados</div></div>
  <div class="leg" style="margin:0;flex-wrap:wrap"><span><i style="background:#8ab4ff"></i>Faturamento líquido</span><span><i style="background:#ffa94d"></i>Gasto c/ imposto</span><span><i style="background:#3ee6a0"></i>Lucro</span><span><i style="background:#ff7a8a"></i>Prejuízo</span><span id="lcghost"><i style="background:#ffffff45"></i>Lucro ontem até este horário (tracejado)</span></div></div>
@@ -226,6 +267,11 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 <div class="g3" id="hls"></div>
 
 <div class="card"><div class="ct">🔻 Funil de vendas</div><div class="cs">Da visita na página até a venda aprovada · a etapa com maior perda fica em vermelho</div><div class="fu" id="funnel"></div><div class="fu-foot" id="fufoot"></div></div>
+
+<div class="card"><div class="hh-top"><div><div class="ct">🎬 Criativos com histórico</div><div class="cs">ROI de cada semana (líquido ÷ gasto com imposto) · passe o dedo/mouse na semana para ver gasto, vendas e lucro · cor = oferta</div></div><button class="gbtn" id="crhmore" style="display:none">Ver todos</button></div>
+ <div class="crh-wrap"><table class="tb crh" id="crh"></table></div></div>
+
+<div class="card"><div class="ct">🛍️ Upsell e order bump</div><div class="cs">Quanto cada venda rende a mais · período selecionado</div><div id="ubbox"></div></div>
 
 <div class="g2 fo">
  <div class="card"><div class="ct">Meta</div><div class="cs" id="metasub">Dados dos anúncios</div><div id="metabox"></div></div>
@@ -499,8 +545,8 @@ function stats0(p,per,cut){const[a,b]=Array.isArray(per)?per:period(per),P=prods
     const n=net(v);r.rev+=n;r.gross+=amt(v);const at=attrOf(v);
     if(isUpsell(v)){r.ups++;const k=offerName(v);(r.upsells[k]=r.upsells[k]||{n:0,rev:0}).n++;r.upsells[k].rev+=n;return}
     r.sales++;{const pl=planFromAmount(v,pinfo(prodOf(v)))||'?';(r.plans[pl]=r.plans[pl]||{n:0,rev:0}).n++;r.plans[pl].rev+=n}r.rec[at.rec||'nt']++;r.recRev[at.rec||'nt']+=n;
-    const o=r.cr[at.cr]=r.cr[at.cr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;
-    const cpn=cln(at.cp||v.utm_campaign)||'(sem campanha)';const oc=r.cp[cpn]=r.cp[cpn]||{l:0,c:0,v:0,rev:0,sp:0};oc.v++;oc.rev+=n;
+    const o=r.cr[at.cr]=r.cr[at.cr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;o.g=(o.g||0)+amt(v);
+    const cpn=cln(at.cp||v.utm_campaign)||'(sem campanha)';const oc=r.cp[cpn]=r.cp[cpn]||{l:0,c:0,v:0,rev:0,sp:0};oc.v++;oc.rev+=n;oc.g=(oc.g||0)+amt(v);
     const bs=bumpsOf(v);if(bs.length)r.bumpSales++;bs.forEach(x=>{(r.bumps[x.name]=r.bumps[x.name]||{n:0,rev:0}).n++;r.bumps[x.name].rev+=x.amount})});
   r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
   r.margin=r.gross?r.profit/r.gross:null;r.cpa=r.spend&&r.sales?r.spend/r.sales:null;r.ticket=r.sales?r.gross/r.sales:0;return r}
@@ -544,7 +590,7 @@ function render(){if(!(ready.s&&ready.v))return;
   $('metaupd').innerHTML=ml?'gasto da Meta lido às <b>'+ml.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>':'<span style="color:var(--warn)">Meta não conectada · gasto manual</span>';
   document.title=(view===ALL?'Todas as ofertas':pinfo(view).name)+' — Visão geral';
   document.body.classList.toggle('compact',MODE==='c');document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
-  renderLive();renderSignals();renderCards();renderLucro();renderHourly();renderHighlights();renderFunnel2();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
+  renderLive();renderSignals();renderCards();renderGoal();renderCamps();renderLucro();renderHourly();renderHighlights();renderFunnel2();renderCrHist();renderUpBump();renderMeta();renderProfit();renderOffers();renderIns();renderSpy();renderSales();renderMore();
   $('st').textContent=DEMO?'Modo demonstração':'Ao vivo';$('manualbox').classList.toggle('hidden',view===ALL);if(view!==ALL)syncSpendInput()}
 
 // online e IC ao vivo (atualiza a cada 5 s, sem recalcular o resto da tela)
@@ -639,6 +685,108 @@ function renderFunnel2(){const s=stats(view,PER,curCut(PER)),st=[];
     <div class="fu-r">${i?`<b>${pct(v,st[i-1][1],1)}</b><small>${i===wi?'⚠️ maior perda':'da etapa anterior'}</small>`:'<b>início</b><small>&nbsp;</small>'}<small>${cost}</small></div></div>`}).join('');
   const vis=s.st[0];
   $('fufoot').innerHTML=`<div><b>${pct(s.sales,vis,2)}</b>conversão da página (vendas ÷ visitas)</div><div><b>${pct(s.sales,s.chk,1)}</b>checkout → venda</div><div><b>${s.spend&&vis?brl(s.spend/vis):'—'}</b>custo por visita</div><div><b>${s.spend&&s.chk?brl(s.spend/s.chk):'—'}</b>custo por IC</div><div><b>${s.cpa?brl(s.cpa):'—'}</b>CPA</div>`+(s.meta.has&&s.meta.lclk>0?`<div><b>${f0(s.meta.lclk)}</b>cliques no link (Meta)</div>`:'')}
+
+
+// ===== v10: campanhas ao vivo, meta do dia, criativos com histórico, upsell/bump =====
+// cache para dias que já fecharam (não precisa recalcular a cada venda)
+const HC={k:'',m:new Map()};
+function statsH(p,per){const t=todayK(),[a,b]=Array.isArray(per)?per:period(per);if(b>=t)return stats(p,[a,b]);
+  const ver=Math.floor(Date.now()/3e5)+'|'+(sales.length>>5)+'|'+metaD.size;if(HC.k!==ver){HC.k=ver;HC.m.clear()}
+  const key=p+'|'+a+':'+b;if(HC.m.has(key))return HC.m.get(key);const r=stats0(p,[a,b]);HC.m.set(key,r);return r}
+// qual oferta é dona de cada campanha / criativo (pela coleção meta_daily)
+const OWN={v:-1,cp:{},cr:{}};
+function owners(){if(OWN.v===metaD.size)return OWN;OWN.v=metaD.size;OWN.cp={};OWN.cr={};
+  const acc={cp:{},cr:{}},add=(t,n,k,v)=>{const o=acc[t][n]=acc[t][n]||{};o[k]=(o[k]||0)+(Number(v)||0)+1e-6};
+  for(const x of metaD.values()){const k=x.product;if(!k||k==='sem-oferta')continue;for(const c of Object.values(x.campaigns||{}))if(c&&c.name)add('cp',cln(c.name),k,c.spend);for(const a of Object.values(x.ads||{}))if(a&&a.name)add('cr',cln(a.name),k,a.spend)}
+  for(const t of ['cp','cr'])for(const[n,o]of Object.entries(acc[t]))OWN[t][n]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0];
+  return OWN}
+const f2=v=>v==null||!isFinite(v)?'—':v.toFixed(2).replace('.',',');
+const face=r=>r==null?'🤔':r>=1.4?'😄':r>=1.2?'🙂':r>=1.0?'😐':'☹️';
+const roiCls=r=>r==null?'':r>=1.3?'rg':r>=1.15?'ry':r>=1?'ro':'rr';
+
+// conselho de orçamento: olha os últimos 4 dias fechados da campanha
+function campAdvice(name){const t=todayK(),ds=[1,2,3,4].map(i=>addD(t,-i));
+  const h=ds.map(d=>{const o=statsH(view,[d,d]).cp[name];return o&&o.sp>0?{d,sp:o.sp,v:o.v,rev:o.rev,roi:o.rev/o.sp}:null});
+  const bad=x=>x&&x.sp>=20&&x.roi<1;
+  const live=h.filter(Boolean);
+  if(live.length<2)return{h,k:'new',ic:'🆕',t:'Em teste — espere 2 dias fechados para decidir'};
+  if(h.every(bad))return{h,k:'stop',ic:'⛔',t:'4 dias ruins seguidos — hora de pausar'};
+  const [y,y2]=h;
+  if(y&&y2&&y.sp>=30&&y2.sp>=30&&y.roi>=1.45&&y2.roi>=1.45)return{h,k:'up',ic:'🚀',t:'Ótimo — pode aumentar o orçamento (+50%)'};
+  if(y&&y2&&y.sp>=30&&y2.sp>=30&&y.roi>=1.3&&y2.roi>=1.3)return{h,k:'up',ic:'⬆️',t:'Bom — pode aumentar o orçamento (+30%)'};
+  if(y&&y.sp>=30&&y.roi<1.15){const nb=h.filter(bad).length;return{h,k:'down',ic:'⬇️',t:nb>=3?`Melhor abaixar o orçamento — ${nb} dias ruins nos últimos 4`:'Melhor abaixar o orçamento (−30%)'}}
+  return{h,k:'hold',ic:'⏸️',t:'Segura o orçamento como está'}}
+
+let CMPS=LS.get('v10_cmps')||'profit';
+function renderCamps(){try{const el=$('cmpg');if(!el)return;
+  const s=stats(view,PER,curCut(PER)),own=owners().cp,isT=PER==='today';
+  const hrs=isT?Math.max(.25,msDay(new Date())/36e5):Math.max(1,s.days*24);
+  let rows=Object.entries(s.cp).filter(([k,o])=>!/^\(sem/.test(k)&&(o.sp>=1||o.v>0)).map(([k,o])=>{const sp=o.sp||0;return{k,sp,v:o.v,rev:o.rev,g:o.g||0,roi:sp?o.rev/sp:null,roas:sp?(o.g||0)/sp:null,pr:o.rev-sp,prod:own[k]}});
+  const key={profit:o=>o.pr,roi:o=>o.roi==null?-9:o.roi,spend:o=>o.sp}[CMPS]||(o=>o.pr);rows.sort((a,b)=>key(b)-key(a));
+  document.querySelectorAll('#cmpsort button').forEach(b=>b.classList.toggle('on',b.dataset.s===CMPS));
+  const noCp=s.cp['(sem campanha)'];
+  $('cmpsub').textContent=(isT?'Hoje até agora':'No período')+` · ${rows.length} campanha(s) · ROI = líquido ÷ gasto com imposto · cor = oferta`+(noCp&&noCp.v?` · ${noCp.v} venda(s) sem campanha identificada`:'');
+  if(!rows.length){el.innerHTML='<div class="empty">Nenhuma campanha com gasto no período.</div>';return}
+  el.innerHTML=rows.map(o=>{const pi=o.prod?pinfo(o.prod):null,c=o.prod?colorOf(o.prod):'#94a3b8',a=campAdvice(o.k),ph=o.pr/hrs;
+    const dots=a.h.slice().reverse().map((x,i)=>x?`<span class="cd ${roiCls(x.roi)}" title="${fmtD(x.d)}: gasto ${brl0(x.sp)} · ${x.v} vendas · ROI ${f2(x.roi)}">${f2(x.roi)}</span>`:`<span class="cd" title="sem gasto">—</span>`).join('');
+    return `<div class="cc" style="--pc:${c}">
+      <div class="cc-top"><div class="cc-p"><i style="background:${c}"></i>${pi?esc(pi.icon+' '+pi.name):'Oferta não identificada'}</div><div class="cc-f" title="ROI ${f2(o.roi)}">${face(o.roi)}</div></div>
+      <div class="cc-n" title="${esc(o.k)}">${esc(o.k)}</div>
+      <div class="cc-m"><div><small>ROAS</small><b>${f2(o.roas)}</b></div><div><small>ROI</small><b class="${roiCls(o.roi)}">${f2(o.roi)}</b></div><div><small>Lucro</small><b class="${o.pr>=0?'up':'down'}">${brl0(o.pr)}</b></div><div><small>Lucro/hora</small><b class="${ph>=0?'up':'down'}">${brl0(ph)}</b></div></div>
+      <div class="cc-s">${brl0(o.sp)} gasto · ${o.v} venda${o.v===1?'':'s'} · CPA ${o.v?brl(o.sp/o.v):'—'}</div>
+      <div class="cc-h"><span>últimos 4 dias</span>${dots}</div>
+      <div class="cc-a ${a.k}">${a.ic} ${a.t}</div></div>`}).join('')}catch(e){console.error('renderCamps',e)}}
+
+// meta de faturamento do dia (bruto, sempre hoje)
+const goalKey=()=>'v10_goal_'+view;
+const getGoal=()=>{const v=Number(LS.get(goalKey()));return v>0?v:(view===ALL?10000:0)};
+function renderGoal(){try{const el=$('goalcard');if(!el)return;const goal=getGoal(),t=todayK(),now=msDay(new Date());
+  const s=stats(view,'today',now),g=s.gross;
+  let tot=0,part=0;for(let i=1;i<=7;i++){const H=hourly(view,addD(t,-i)).rev;tot+=H.reduce((a,b)=>a+b,0);part+=hourFrac(H,now)}
+  let f=tot>0?part/tot:now/864e5;if(!(f>0.02))f=Math.max(now/864e5,0.02);
+  const proj=g/f,hl=Math.max(0,(864e5-now)/36e5);
+  $('goaledit').textContent=goal?'✏️ Meta '+brl0(goal):'✏️ Definir meta';
+  if(!goal){$('goalsub').textContent='Defina uma meta para esta oferta';$('gfill').style.width='0%';$('gmark').style.display='none';$('gsum').innerHTML=`<div><b>${brl0(g)}</b>faturado hoje</div><div><b>${brl0(proj)}</b>projeção do dia</div>`;return}
+  const p=g/goal,pp=Math.min(1.15,proj/goal),miss=Math.max(0,goal-g),need=hl>0?miss/hl:0,ok=proj>=goal;
+  $('goalsub').textContent=(g>=goal?'🏆 Meta batida hoje!':ok?'🔥 No ritmo de hoje você bate a meta':'⚠️ No ritmo de hoje você fica abaixo da meta')+' · projeção pelo padrão de horários dos últimos 7 dias';
+  $('gfill').style.width=Math.min(100,p*100).toFixed(1)+'%';$('gfill').className=g>=goal?'win':ok?'ok':'lo';
+  const m=$('gmark');m.style.display='';m.style.left=Math.min(100,pp*100).toFixed(1)+'%';m.title='Projeção: '+brl0(proj);
+  $('gsum').innerHTML=`<div><b>${brl0(g)}</b>faturado hoje (bruto)</div><div><b class="${p>=1?'up':''}">${(p*100).toFixed(0)}%</b>da meta</div><div><b class="${ok?'up':'down'}">${brl0(proj)}</b>projeção do dia</div><div><b>${miss?brl0(miss):'—'}</b>falta</div><div><b>${miss&&hl?brl0(need)+'/h':'—'}</b>ritmo necessário até 23h59</div>`}catch(e){console.error('renderGoal',e)}}
+
+// criativos com histórico de 4 semanas
+let CRALL=false;
+function renderCrHist(){try{const el=$('crh');if(!el)return;const t=todayK(),own=owners().cr;
+  const W=[3,2,1,0].map(i=>[addD(t,-7*i-6),addD(t,-7*i)]),S=W.map(w=>w[1]>=t?stats(view,w):statsH(view,w)),T=statsH(view,[W[0][0],addD(t,-1)]),Tt=stats(view,[W[0][0],t]);
+  const names=new Set();S.forEach(x=>Object.keys(x.cr).forEach(k=>names.add(k)));
+  let rows=[...names].filter(k=>!/^\(sem/.test(k)).map(k=>{const ws=S.map(x=>{const o=x.cr[k];return o&&(o.sp>0||o.v)?{sp:o.sp||0,v:o.v,rev:o.rev,roi:o.sp?o.rev/o.sp:null}:null});const o=Tt.cr[k]||{sp:0,v:0,rev:0};
+    return{k,ws,sp:o.sp||0,v:o.v,rev:o.rev,roi:o.sp?o.rev/o.sp:null,pr:o.rev-(o.sp||0),prod:own[k]}}).filter(r=>r.sp>=50);
+  rows.sort((a,b)=>b.pr-a.pr);const total=rows.length;if(!CRALL)rows=rows.slice(0,15);
+  const tag=r=>{const w=r.ws.map(x=>x&&x.sp>=15?x.roi:null),act=w.filter(x=>x!=null),last=w[3],prev=w[2];
+    if(act.length<=1&&last!=null)return['n','🆕 Novo'];
+    if(act.length&&act.every(x=>x<1))return['r','⛔ Nunca deu lucro'];
+    if(r.roi>=1.25&&(last==null||last>=1.15))return['g','🏆 Campeão'];
+    if(prev!=null&&last!=null&&prev<1&&last>=1.1)return['g','🔁 Recuperando'];
+    if(r.roi>=1.05&&last!=null&&last<1&&(prev==null||prev>last))return['y','📉 Caindo'];
+    if(r.roi>=1.1)return['g','✅ Bom no mês'];
+    return['y','👀 De olho']};
+  const th=W.map((w,i)=>`<th class="n">${i===3?'Esta semana':fmtD(w[0])+'–'+fmtD(w[1])}</th>`).join('');
+  el.innerHTML=`<thead><tr><th>Criativo</th>${th}<th class="n">Gasto 4 sem.</th><th class="n">Vendas</th><th class="n">Lucro</th><th class="n">ROI</th><th>Leitura</th></tr></thead><tbody>`+
+   (rows.length?rows.map(r=>{const c=r.prod?colorOf(r.prod):'#94a3b8',tg=tag(r);return`<tr><td><span class="pdot" style="background:${c}"></span>${esc(r.k)}</td>`+
+     r.ws.map(x=>x?`<td class="n"><span class="wk ${roiCls(x.roi)}" title="gasto ${brl0(x.sp)} · ${x.v} vendas · lucro ${brl0(x.rev-x.sp)}">${x.sp?f2(x.roi):x.v+'v'}</span></td>`:'<td class="n mut">—</td>').join('')+
+     `<td class="n">${brl0(r.sp)}</td><td class="n">${r.v}</td><td class="n ${r.pr>=0?'up':'down'}">${brl0(r.pr)}</td><td class="n"><b class="${roiCls(r.roi)}">${f2(r.roi)}</b></td><td><span class="tg2 ${tg[0]}">${tg[1]}</span></td></tr>`}).join(''):'<tr><td colspan="10" class="empty">Sem criativos com gasto suficiente</td></tr>')+'</tbody>';
+  $('crhmore').style.display=total>15?'':'none';$('crhmore').textContent=CRALL?'Mostrar só os 15 principais':`Ver todos (${total})`}catch(e){console.error('renderCrHist',e)}}
+
+// upsell e order bump
+function renderUpBump(){try{const el=$('ubbox');if(!el)return;const s=stats(view,PER,curCut(PER)),t=todayK();
+  const bRev=Object.values(s.bumps).reduce((a,x)=>a+x.rev,0),uRev=Object.values(s.upsells).reduce((a,x)=>a+x.rev,0),base=s.sales||0;
+  const ds=daysIn(addD(t,-13),t),D=ds.map(d=>{const x=d===t?stats(view,[d,d]):statsH(view,[d,d]);return{d,b:x.sales?x.bumpSales/x.sales:0,u:x.sales?x.ups/x.sales:0,n:x.sales}});
+  const W=560,H=80,bw=W/D.length,mx=Math.max(.3,...D.map(x=>x.b),...D.map(x=>x.u));
+  let g='';D.forEach((x,i)=>{const hb=(H-6)*x.b/mx,hu=(H-6)*x.u/mx;g+=`<rect x="${i*bw+bw*.14}" y="${H-2-hb}" width="${bw*.34}" height="${hb}" rx="2" fill="#c084fc"><title>${fmtD(x.d)} bump ${pct(x.b,1,1)} (${x.n} vendas)</title></rect><rect x="${i*bw+bw*.52}" y="${H-2-hu}" width="${bw*.34}" height="${Math.max(hu,x.u?1:0)}" rx="2" fill="#fbbf24"><title>${fmtD(x.d)} upsell ${pct(x.u,1,1)}</title></rect>`;});
+  const list=(o,tot)=>{const r=Object.entries(o).sort((a,b)=>b[1].n-a[1].n).slice(0,8);return r.length?r.map(([k,x])=>`<div class="ubl"><span>${esc(k)}</span><span><b>${x.n}</b> · ${pct(x.n,tot,1)} · ${brl0(x.rev)}</span></div>`).join(''):'<div class="empty">Nenhuma no período</div>'};
+  el.innerHTML=`<div class="score"><div><b>${pct(s.bumpSales,base,1)}</b>pedidos com order bump</div><div><b>${brl0(bRev)}</b>receita de bumps (bruto)</div><div><b class="${s.ups/(base||1)<.05?'down':''}">${pct(s.ups,base,1)}</b>compradores que levaram upsell</div><div><b>${brl0(uRev)}</b>receita de upsell (líquido)</div><div><b>${base?brl((bRev+uRev)/base):'—'}</b>extra por venda</div></div>
+   <svg class="ubc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg><div class="leg"><span><i style="background:#c084fc"></i>% com bump</span><span><i style="background:#fbbf24"></i>% com upsell</span><span>últimos 14 dias (${fmtD(ds[0])} a ${fmtD(t)}) · passe o dedo/mouse na barra para ver o dia</span></div>
+   <div class="g2" style="margin-top:12px"><div><div class="ubh">Order bumps</div>${list(s.bumps,base)}</div><div><div class="ubh">Upsells</div>${list(s.upsells,base)}</div></div>`+
+   (base>=20&&s.ups/base<.05?`<div class="ubw">💡 Só ${pct(s.ups,base,1)} dos compradores levam o upsell. Em funis parecidos 10–20% é comum — vale testar outra oferta ou outro texto na página de upsell.</div>`:'')}catch(e){console.error('renderUpBump',e)}}
 
 // ===== gráfico de lucro ao vivo =====
 function daySeries(p,d){const t0=dStart(d).getTime(),isT=d===todayK(),now=Date.now(),end=isT?Math.min(now,t0+864e5):t0+864e5,tax=1+CFG.metaTax;
@@ -819,6 +967,11 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const setC=()=>{const a=$('cfrom').value,b=$('cto').value;if(a&&b){PER='c:'+a+':'+b;LS.set('v7_per',PER);render()}};$('cfrom').onchange=setC;$('cto').onchange=setC;
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;LS.set('v7_mode',MODE);render()};
 $('hhm').onclick=e=>{const b=e.target.closest('button');if(!b)return;HHM=b.dataset.m;renderHourly()};
+$('cmpsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;CMPS=b.dataset.s;LS.set('v10_cmps',CMPS);renderCamps()};
+$('crhmore').onclick=()=>{CRALL=!CRALL;renderCrHist()};
+$('goalctl').onclick=e=>{if(e.target.id==='goaledit'){$('goalctl').innerHTML=`<span class="gedit"><input id="goalin" inputmode="numeric" placeholder="ex: 10000" value="${getGoal()||''}"><button class="gbtn" id="goalok">Salvar</button></span>`;$('goalin').focus();return}
+  if(e.target.id==='goalok'){const v=Number(String($('goalin').value).replace(/\./g,'').replace(',','.'))||0;LS.set(goalKey(),String(v));$('goalctl').innerHTML='<button class="gbtn" id="goaledit">✏️ Meta</button>';renderGoal()}};
+setInterval(()=>{if(!document.hidden){renderGoal();if(PER==='today')renderCamps()}},60000);
 $('lcchart').onpointermove=lcHover;$('lcchart').onpointerdown=lcHover;$('lcchart').onpointerleave=lcOut;
 setInterval(()=>{if(PER==='today'&&!document.hidden)renderLucro()},60000);
 window.addEventListener('resize',()=>{clearTimeout(window._lcr);window._lcr=setTimeout(renderLucro,200)});
