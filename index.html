@@ -744,7 +744,7 @@ function campAdvice(name){const t=todayK(),ds=[1,2,3,4].map(i=>addD(t,-i));
   if(y&&y.sp>=30&&y.roi<1.15){const nb=h.filter(bad).length;return{h,k:'down',ic:'⬇️',t:nb>=3?`Melhor abaixar o orçamento — ${nb} dias ruins nos últimos 4`:'Melhor abaixar o orçamento (−30%)'}}
   return{h,k:'hold',ic:'⏸️',t:'Segura o orçamento como está'}}
 
-// controle de orçamento (precisa do PIN; o servidor só aceita ±50% por vez)
+// controle de orçamento (precisa do PIN; o servidor aceita de −50% a +100% por vez)
 const BUD_URL='https://receitas-secretas-phi.vercel.app/api/budget';
 const BUD={pin:LS.get('v12_bpin')||'',data:{},at:0,tried:0,loading:false,pending:null,msg:{},err:''};
 async function budCall(body){const r=await fetch(BUD_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:BUD.pin,...body})});let j={};try{j=await r.json()}catch(e){}if(r.status===403){BUD.pin='';LS.set('v12_bpin','')}return{ok:r.ok&&!j.erro,j}}
@@ -758,9 +758,9 @@ function budHtml(id){if(!BUD.pin||!id)return'';const b=BUD.data[id];
   if(b.erro)return`<div class="cc-b"><span class="bud-err">${esc(b.erro)}</span></div>`;
   if(b.type==='lifetime')return`<div class="cc-b"><span class="mut">Orçamento total — mude pelo Gerenciador</span></div>`;
   const m=BUD.msg[id],p=BUD.pending&&BUD.pending.id===id?BUD.pending:null,lbl=b.type==='abo'?`ABO · ${b.adsets.length} conj.`:'CBO';
-  let act=`<button data-bact="pct" data-id="${id}" data-v="-20">−20%</button><button data-bact="pct" data-id="${id}" data-v="20">+20%</button><button data-bact="pct" data-id="${id}" data-v="30">+30%</button>${b.type==='cbo'?`<button data-bact="edit" data-id="${id}">✏️</button>`:''}`;
+  let act=`<button data-bact="pct" data-id="${id}" data-v="-20">−20%</button><button data-bact="pct" data-id="${id}" data-v="20">+20%</button><button data-bact="pct" data-id="${id}" data-v="30">+30%</button><button data-bact="pct" data-id="${id}" data-v="50">+50%</button><button data-bact="pct" data-id="${id}" data-v="100">+100%</button>${b.type==='cbo'?`<button data-bact="edit" data-id="${id}">✏️</button>`:''}`;
   if(p&&p.edit)act=`<input class="bud-in" id="budv_${id}" inputmode="decimal" value="${b.daily.toFixed(0)}"><button class="ok" data-bact="okset" data-id="${id}">Salvar</button><button data-bact="cancel">✕</button>`;
-  else if(p)act=`<span class="bud-q">${brl0(b.daily)} → <b>${brl0(b.daily*(1+p.pct/100))}</b> (${p.pct>0?'+':''}${p.pct}%)</span><button class="ok" data-bact="okpct" data-id="${id}">Confirmar</button><button data-bact="cancel">✕</button>`;
+  else if(p)act=`<span class="bud-q">${brl0(b.daily)} → <b>${brl0(b.daily*(1+p.pct/100))}</b> (${p.pct>0?'+':''}${p.pct}%)${p.pct>=100?' ⚠️ dobra o orçamento':''}</span><button class="ok" data-bact="okpct" data-id="${id}">Confirmar</button><button data-bact="cancel">✕</button>`;
   if(BUD.busy===id)act=`<span class="mut">mudando na Meta…</span>`;
   return`<div class="cc-b"><div class="bud-v"><small>Orçamento/dia · ${lbl}</small><b>${brl0(b.daily)}</b></div><div class="bud-a">${act}</div>${m?`<div class="bud-m ${m.ok?'up':'bud-err'}">${esc(m.t)}</div>`:''}</div>`}
 async function budApply(id,body){BUD.busy=id;BUD.pending=null;renderCamps();
