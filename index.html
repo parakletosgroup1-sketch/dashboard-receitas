@@ -153,6 +153,14 @@ body.compact .grid6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fh-shape{position:relative;height:70px}.fh-shape svg{width:100%;height:100%;display:block}
 .fh-bd{position:absolute;top:50%;transform:translate(-50%,-50%);background:#140f33ee;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fh-bd.worst{border-color:var(--down);color:var(--down)}
+.budbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 12px}.budbar input{width:110px;background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--txt);font-weight:800}
+.bud-err{color:var(--down);font-weight:800}
+.cc-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff12;padding-top:8px}
+.bud-v small{display:block;font-size:10px;color:var(--mut2);font-weight:800;text-transform:uppercase}.bud-v b{font-size:15px;font-weight:800}
+.bud-a{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.bud-a button{background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:800;color:var(--txt);cursor:pointer}.bud-a button.ok{background:var(--ac);border-color:var(--ac);color:#fff}
+.bud-in{width:80px;background:#ffffff10;border:1px solid var(--line);border-radius:8px;padding:5px 7px;color:var(--txt);font-weight:800}
+.bud-q{font-size:12px;font-weight:700;color:var(--mut)}.bud-q b{color:var(--txt)}
+.bud-m{width:100%;font-size:11.5px;font-weight:800}
 .lc-wrap{position:relative;margin-top:6px}
 .lc-svg{width:100%;display:block;touch-action:pan-y;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .lc-tip{position:absolute;pointer-events:none;background:#140f33f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3;line-height:1.5}
@@ -262,6 +270,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 
 <div class="card" id="cmpcard">
  <div class="hh-top"><div><div class="ct">📣 Campanhas ao vivo</div><div class="cs" id="cmpsub">—</div></div><div class="mini-seg" id="cmpsort"><button data-s="roi" class="on">ROI</button><button data-s="profit">Lucro</button><button data-s="spend">Gasto</button></div></div>
+ <div class="budbar" id="budbar"></div>
  <div class="cmpg" id="cmpg"></div>
  <div class="cs" style="margin:10px 0 0">😄 ROI ≥ 1,4 · 🙂 1,2–1,4 · 😐 1,0–1,2 · ☹️ abaixo de 1,0 (prejuízo). ⛔ aparece quando a campanha fica 4 dias seguidos no prejuízo — hora de pausar.</div>
 </div>
@@ -712,10 +721,10 @@ function statsH(p,per){const t=todayK(),[a,b]=Array.isArray(per)?per:period(per)
   const ver=Math.floor(Date.now()/3e5)+'|'+(sales.length>>5)+'|'+metaD.size;if(HC.k!==ver){HC.k=ver;HC.m.clear()}
   const key=p+'|'+a+':'+b;if(HC.m.has(key))return HC.m.get(key);const r=stats0(p,[a,b]);HC.m.set(key,r);return r}
 // qual oferta é dona de cada campanha / criativo (pela coleção meta_daily)
-const OWN={v:-1,cp:{},cr:{}};
-function owners(){if(OWN.v===metaD.size)return OWN;OWN.v=metaD.size;OWN.cp={};OWN.cr={};
+const OWN={v:-1,cp:{},cr:{},id:{}};
+function owners(){if(OWN.v===metaD.size)return OWN;OWN.v=metaD.size;OWN.cp={};OWN.cr={};OWN.id={};const idd={};
   const acc={cp:{},cr:{}},add=(t,n,k,v)=>{const o=acc[t][n]=acc[t][n]||{};o[k]=(o[k]||0)+(Number(v)||0)+1e-6};
-  for(const x of metaD.values()){const k=x.product;if(!k||k==='sem-oferta')continue;for(const c of Object.values(x.campaigns||{}))if(c&&c.name)add('cp',cln(c.name),k,c.spend);for(const a of Object.values(x.ads||{}))if(a&&a.name)add('cr',cln(a.name),k,a.spend)}
+  for(const x of metaD.values()){const k=x.product;if(!k||k==='sem-oferta')continue;for(const[cid,c]of Object.entries(x.campaigns||{}))if(c&&c.name){add('cp',cln(c.name),k,c.spend);const nn=cln(c.name);if(!idd[nn]||x.date>=idd[nn]){idd[nn]=x.date;OWN.id[nn]=cid}}for(const a of Object.values(x.ads||{}))if(a&&a.name)add('cr',cln(a.name),k,a.spend)}
   for(const t of ['cp','cr'])for(const[n,o]of Object.entries(acc[t]))OWN[t][n]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0];
   return OWN}
 const f2=v=>v==null||!isFinite(v)?'—':v.toFixed(2).replace('.',',');
@@ -735,8 +744,40 @@ function campAdvice(name){const t=todayK(),ds=[1,2,3,4].map(i=>addD(t,-i));
   if(y&&y.sp>=30&&y.roi<1.15){const nb=h.filter(bad).length;return{h,k:'down',ic:'⬇️',t:nb>=3?`Melhor abaixar o orçamento — ${nb} dias ruins nos últimos 4`:'Melhor abaixar o orçamento (−30%)'}}
   return{h,k:'hold',ic:'⏸️',t:'Segura o orçamento como está'}}
 
+// controle de orçamento (precisa do PIN; o servidor só aceita ±50% por vez)
+const BUD_URL='https://receitas-secretas-phi.vercel.app/api/budget';
+const BUD={pin:LS.get('v12_bpin')||'',data:{},at:0,tried:0,loading:false,pending:null,msg:{},err:''};
+async function budCall(body){const r=await fetch(BUD_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:BUD.pin,...body})});let j={};try{j=await r.json()}catch(e){}if(r.status===403){BUD.pin='';LS.set('v12_bpin','')}return{ok:r.ok&&!j.erro,j}}
+async function budFetch(ids){if(!BUD.pin||BUD.loading||!ids.length)return;BUD.loading=true;BUD.tried=Date.now();
+  try{const{ok,j}=await budCall({get:ids});if(ok){Object.assign(BUD.data,j.budgets||{});BUD.at=Date.now();BUD.err=''}else BUD.err=j.erro||'erro'}catch(e){BUD.err='sem conexão com o servidor'}BUD.loading=false;renderCamps()}
+function budBar(){const el=$('budbar');if(!el)return;
+  el.innerHTML=BUD.pin?`<span>🔓 Controle de orçamento liberado neste aparelho${BUD.loading?' · lendo orçamentos…':''}</span>${BUD.err?`<span class="bud-err">${esc(BUD.err)}</span>`:''}<button class="gbtn" data-bact="lock">🔒 Bloquear</button>`
+   :`<span>🔒 Para mudar orçamento pela dashboard, digite seu PIN</span><input id="budpin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button class="gbtn" data-bact="unlock">Liberar</button>${BUD.err?`<span class="bud-err">${esc(BUD.err)}</span>`:''}`}
+function budHtml(id){if(!BUD.pin||!id)return'';const b=BUD.data[id];
+  if(!b)return`<div class="cc-b"><span class="mut">lendo orçamento…</span></div>`;
+  if(b.erro)return`<div class="cc-b"><span class="bud-err">${esc(b.erro)}</span></div>`;
+  if(b.type==='lifetime')return`<div class="cc-b"><span class="mut">Orçamento total — mude pelo Gerenciador</span></div>`;
+  const m=BUD.msg[id],p=BUD.pending&&BUD.pending.id===id?BUD.pending:null,lbl=b.type==='abo'?`ABO · ${b.adsets.length} conj.`:'CBO';
+  let act=`<button data-bact="pct" data-id="${id}" data-v="-20">−20%</button><button data-bact="pct" data-id="${id}" data-v="20">+20%</button><button data-bact="pct" data-id="${id}" data-v="30">+30%</button>${b.type==='cbo'?`<button data-bact="edit" data-id="${id}">✏️</button>`:''}`;
+  if(p&&p.edit)act=`<input class="bud-in" id="budv_${id}" inputmode="decimal" value="${b.daily.toFixed(0)}"><button class="ok" data-bact="okset" data-id="${id}">Salvar</button><button data-bact="cancel">✕</button>`;
+  else if(p)act=`<span class="bud-q">${brl0(b.daily)} → <b>${brl0(b.daily*(1+p.pct/100))}</b> (${p.pct>0?'+':''}${p.pct}%)</span><button class="ok" data-bact="okpct" data-id="${id}">Confirmar</button><button data-bact="cancel">✕</button>`;
+  if(BUD.busy===id)act=`<span class="mut">mudando na Meta…</span>`;
+  return`<div class="cc-b"><div class="bud-v"><small>Orçamento/dia · ${lbl}</small><b>${brl0(b.daily)}</b></div><div class="bud-a">${act}</div>${m?`<div class="bud-m ${m.ok?'up':'bud-err'}">${esc(m.t)}</div>`:''}</div>`}
+async function budApply(id,body){BUD.busy=id;BUD.pending=null;renderCamps();
+  try{const{ok,j}=await budCall({id,...body});if(ok){BUD.data[id]=j.budget;BUD.msg[id]={ok:1,t:`✅ ${brl0(j.from)} → ${brl0(j.to)} na Meta`}}else BUD.msg[id]={ok:0,t:j.erro||'não deu certo'}}catch(e){BUD.msg[id]={ok:0,t:'sem conexão com o servidor'}}
+  BUD.busy=null;renderCamps();setTimeout(()=>{delete BUD.msg[id];renderCamps()},12000)}
+function budClick(e){const b=e.target.closest('[data-bact]');if(!b)return;const a=b.dataset.bact,id=b.dataset.id;
+  if(a==='unlock'){const v=($('budpin')||{}).value||'';if(v.trim().length<4){BUD.err='PIN de 4 dígitos ou mais';budBar();return}BUD.pin=v.trim();LS.set('v12_bpin',BUD.pin);BUD.err='';BUD.at=0;BUD.tried=0;renderCamps();return}
+  if(a==='lock'){BUD.pin='';LS.set('v12_bpin','');BUD.data={};renderCamps();return}
+  if(a==='pct'){BUD.pending={id,pct:Number(b.dataset.v)}}
+  else if(a==='edit'){BUD.pending={id,edit:true}}
+  else if(a==='cancel'){BUD.pending=null}
+  else if(a==='okpct'){budApply(id,{pct:BUD.pending.pct});return}
+  else if(a==='okset'){const v=Number(String(($('budv_'+id)||{}).value||'').replace(/\./g,'').replace(',','.'));if(!(v>0)){BUD.msg[id]={ok:0,t:'valor inválido'};renderCamps();return}budApply(id,{set:v});return}
+  renderCamps()}
+
 let CMPS=LS.get('v11_cmps')||'roi';
-function renderCamps(){try{const el=$('cmpg');if(!el)return;
+function renderCamps(){try{const el=$('cmpg');if(!el)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.closest&&ae.closest('#cmpcard'))return;budBar();
   const s=stats(view,PER,curCut(PER)),own=owners().cp,isT=PER==='today';
   const hrs=isT?Math.max(.25,msDay(new Date())/36e5):Math.max(1,s.days*24);
   let rows=Object.entries(s.cp).filter(([k,o])=>!/^\(sem/.test(k)&&(o.sp>=1||o.v>0)).map(([k,o])=>{const sp=o.sp||0;return{k,sp,v:o.v,rev:o.rev,g:o.g||0,roi:sp?o.rev/sp:null,roas:sp?(o.g||0)/sp:null,pr:o.rev-sp,prod:own[k]}});
@@ -745,6 +786,7 @@ function renderCamps(){try{const el=$('cmpg');if(!el)return;
   const noCp=s.cp['(sem campanha)'];
   $('cmpsub').textContent=(isT?'Hoje até agora':'No período')+` · ${rows.length} campanha(s) · ROI = líquido ÷ gasto com imposto · cor = oferta`+(noCp&&noCp.v?` · ${noCp.v} venda(s) sem campanha identificada`:'');
   if(!rows.length){el.innerHTML='<div class="empty">Nenhuma campanha com gasto no período.</div>';return}
+  const oid=owners().id,ids=rows.map(o=>oid[o.k]).filter(Boolean);if(BUD.pin&&!BUD.loading&&Date.now()-BUD.tried>20000&&(Date.now()-BUD.at>5*6e4||ids.some(i=>!BUD.data[i])))budFetch(ids);
   el.innerHTML=rows.map(o=>{const pi=o.prod?pinfo(o.prod):null,c=o.prod?colorOf(o.prod):'#94a3b8',a=campAdvice(o.k),ph=o.pr/hrs;
     const dots=a.h.slice().reverse().map((x,i)=>x?`<span class="cd ${roiCls(x.roi)}" title="${fmtD(x.d)}: gasto ${brl0(x.sp)} · ${x.v} vendas · ROI ${f2(x.roi)}">${f2(x.roi)}</span>`:`<span class="cd" title="sem gasto">—</span>`).join('');
     return `<div class="cc" style="--pc:${c}">
@@ -753,7 +795,7 @@ function renderCamps(){try{const el=$('cmpg');if(!el)return;
       <div class="cc-m"><div><small>ROAS</small><b>${f2(o.roas)}</b></div><div><small>ROI</small><b class="${roiCls(o.roi)}">${f2(o.roi)}</b></div><div><small>Lucro</small><b class="${o.pr>=0?'up':'down'}">${brl0(o.pr)}</b></div><div><small>Lucro/hora</small><b class="${ph>=0?'up':'down'}">${brl0(ph)}</b></div></div>
       <div class="cc-s">${brl0(o.sp)} gasto · ${o.v} venda${o.v===1?'':'s'} · CPA ${o.v?brl(o.sp/o.v):'—'}</div>
       <div class="cc-h"><span>últimos 4 dias</span>${dots}</div>
-      ${a.k==='stop'?`<div class="cc-a stop">${a.ic} ${a.t}</div>`:''}</div>`}).join('')}catch(e){console.error('renderCamps',e)}}
+      ${a.k==='stop'?`<div class="cc-a stop">${a.ic} ${a.t}</div>`:''}${budHtml(oid[o.k])}</div>`}).join('')}catch(e){console.error('renderCamps',e)}}
 
 // meta de faturamento do dia (bruto, sempre hoje)
 const goalKey=()=>'v10_goal_'+view;
@@ -989,6 +1031,7 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const setC=()=>{const a=$('cfrom').value,b=$('cto').value;if(a&&b){PER='c:'+a+':'+b;LS.set('v7_per',PER);render()}};$('cfrom').onchange=setC;$('cto').onchange=setC;
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;LS.set('v7_mode',MODE);render()};
 $('hhm').onclick=e=>{const b=e.target.closest('button');if(!b)return;HHM=b.dataset.m;renderHourly()};
+$('cmpcard').addEventListener('click',budClick);
 $('cmpsort').onclick=e=>{const b=e.target.closest('button');if(!b)return;CMPS=b.dataset.s;LS.set('v11_cmps',CMPS);renderCamps()};
 $('goalctl').onclick=e=>{if(e.target.id==='goaledit'){$('goalctl').innerHTML=`<span class="gedit"><input id="goalin" inputmode="numeric" placeholder="ex: 10000" value="${getGoal()||''}"><button class="gbtn" id="goalok">Salvar</button></span>`;$('goalin').focus();return}
   if(e.target.id==='goalok'){const v=Number(String($('goalin').value).replace(/\./g,'').replace(',','.'))||0;LS.set(goalKey(),String(v));$('goalctl').innerHTML='<button class="gbtn" id="goaledit">✏️ Meta</button>';renderGoal()}};
