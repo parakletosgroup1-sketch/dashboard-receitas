@@ -446,7 +446,7 @@ function bumpsOf(v){
   return out}
 const recFlag=v=>v.recovered===true||(v.pendingAt&&paid(v)&&(toDate(v.paidAt||v.createdAt)-toDate(v.pendingAt))>CFG.recoveryMin*6e4)||v.isRecovery===true||v.recovery===true||/recup|recover|abandon|remarket|resgate/i.test([v.source,v.origin,v.saleOrigin,v.utm_source,v.utm_medium,v.utm_campaign].join(' '));
 // Meta manda "NOME DO ANÚNCIO|id::lixo" — fica só o nome
-const cln=x=>String(x||'').split('|')[0].split('::')[0].trim();
+const cln=x=>{let s=String(x||'');if(s.includes('+')&&!s.includes(' '))s=s.replace(/\+/g,' ');if(/%[0-9A-F]{2}/i.test(s)){try{s=decodeURIComponent(s)}catch(e){}}return s.split('|')[0].split('::')[0].trim()};
 const creativeOfSale=v=>cln(v.utm_content||v.utmContent||(v.utm&&v.utm.content)||(v.tracking&&(v.tracking.utm_content||v.tracking.content))||'');
 const creativeOf=s=>cln(s.utm_content||s.ad_name||s.creative||s.utm_campaign)||'(sem UTM)';
 const campOf=s=>cln(s.utm_campaign)||'(sem campanha)';
