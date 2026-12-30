@@ -268,6 +268,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
 .toast.sale{border-left-color:var(--warn)}.toast small{display:block;color:var(--mut);font-weight:600;margin-top:2px}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 @media(max-width:640px){body{padding:14px 10px 50px}.top h1{font-size:24px}.pbtn{min-width:0;width:100%}.ctrls{width:100%}.pick{flex:1}.seg{overflow-x:auto;max-width:100%}#toasts .toast:nth-child(n+2){display:none}}
+.refbtn{margin-left:8px;border:1px solid var(--line);background:#ffffff0d;color:var(--txt);font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer;vertical-align:middle}.refbtn:hover{background:#ffffff1a}.refbtn:disabled{opacity:.7;cursor:wait}
 </style></head><body>
 <div class="wrap">
 <div id="banner" class="banner hidden"></div>
@@ -277,7 +278,7 @@ details>summary::before{content:"▸ "}details[open]>summary::before{content:"�
   <h1>Visão geral</h1>
   <div class="sub" id="sub">Lucro, vendas, funil e Meta — ao vivo</div>
   <div class="livebar" id="livebar"></div>
-  <div class="meta-line"><span><span class="ld" id="ldot"></span><span id="st">Conectando…</span></span><span id="upd"></span><span id="metaupd"></span></div>
+  <div class="meta-line"><span><span class="ld" id="ldot"></span><span id="st">Conectando…</span></span><span id="upd"></span><span id="metaupd"></span><button id="refbtn" class="refbtn" title="Puxa os dados da Meta agora e recarrega o painel">🔄 Atualizar</button></div>
  </div>
  <div class="ctrls">
   <div class="pick"><button class="pbtn" id="pbtn"></button><div class="menu hidden" id="pmenu"></div></div>
@@ -1206,6 +1207,9 @@ setInterval(()=>{if(!document.hidden&&ready.s)renderLive()},5000);
 $('spend-date').value=todayK();updSndBtn();
 // pede para a Vercel puxar os dados da Meta (a cada 10 min enquanto o painel estiver aberto)
 function metaSync(){if(DEMO||!CFG.metaSyncUrl)return;fetch(CFG.metaSyncUrl+(CFG.metaSyncUrl.includes('?')?'&':'?')+'k='+encodeURIComponent(CFG.metaSyncKey)).catch(()=>{})}
+(()=>{const b=document.getElementById('refbtn');if(!b)return;b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;b.textContent='⏳ Atualizando…';
+  try{if(!DEMO&&CFG.metaSyncUrl){const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);await fetch(CFG.metaSyncUrl+(CFG.metaSyncUrl.includes('?')?'&':'?')+'k='+encodeURIComponent(CFG.metaSyncKey),{signal:c.signal}).catch(()=>{});clearTimeout(tm)}}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())})})();
 setTimeout(metaSync,3000);setInterval(()=>{if(!document.hidden)metaSync()},2*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)metaSync()});
 /* =================== HISTÓRICO (resumos por dia) =================== */
 function loadLocalHist(){try{const from=addD(todayK(),-CFG.historyDays);for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('v4_agg_'))continue;
