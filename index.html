@@ -599,8 +599,8 @@ function stats0(p,per,cut){const[a,b]=Array.isArray(per)?per:period(per),P=prods
     if(cut!=null&&c.h){const L=hourFrac(c.h.l,cut),C=hourFrac(c.h.c,cut),q=c.leads?L/c.leads:0;r.leads+=L;c.st.forEach((x,i)=>r.st[i]+=x*q);r.chk+=C}
     else{r.leads+=c.leads;c.st.forEach((x,i)=>r.st[i]+=x);r.chk+=c.chk}
     const q=cut!=null&&c.leads&&c.h?hourFrac(c.h.l,cut)/c.leads:1;
-    for(const[kk,x]of Object.entries(c.cr)){const o=r.cr[kk]=r.cr[kk]||{l:0,c:0,v:0,rev:0,sp:0};o.l+=x.l*q;o.c+=x.c*q}
-    for(const[kk,x]of Object.entries(c.cp||{})){const o=r.cp[kk]=r.cp[kk]||{l:0,c:0,v:0,rev:0,sp:0};o.l+=x.l*q;o.c+=x.c*q}})});
+    for(const[k0,x]of Object.entries(c.cr)){const kk=cln(k0);const o=r.cr[kk]=r.cr[kk]||{l:0,c:0,v:0,rev:0,sp:0};o.l+=x.l*q;o.c+=x.c*q}
+    for(const[k0,x]of Object.entries(c.cp||{})){const kk=cln(k0);const o=r.cp[kk]=r.cp[kk]||{l:0,c:0,v:0,rev:0,sp:0};o.l+=x.l*q;o.c+=x.c*q}})});
   const t0=dStart(a).getTime(),t1=dStart(addD(b,1)).getTime();
   sales.forEach(v=>{if(!inP(p,v))return;const t=toDate(v.createdAt);if(!t||t<t0||t>=t1)return;if(cut!=null&&msDay(t)>cut)return;
     const st=ST(v);if(st==='abandoned'){r.aband++;return}if(st==='refunded'){r.refund++;return}if(st==='chargedback'){r.cb++;return}
@@ -610,7 +610,7 @@ function stats0(p,per,cut){const[a,b]=Array.isArray(per)?per:period(per),P=prods
     const n=net(v);r.rev+=n;r.gross+=amt(v);const at=attrOf(v);
     if(isUpsell(v)){r.ups++;const k=offerName(v);(r.upsells[k]=r.upsells[k]||{n:0,rev:0}).n++;r.upsells[k].rev+=n;return}
     r.sales++;{const pl=planFromAmount(v,pinfo(prodOf(v)))||'?';(r.plans[pl]=r.plans[pl]||{n:0,rev:0}).n++;r.plans[pl].rev+=n}r.rec[at.rec||'nt']++;r.recRev[at.rec||'nt']+=n;
-    const o=r.cr[at.cr]=r.cr[at.cr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;o.g=(o.g||0)+amt(v);
+    const acr=cln(at.cr)||at.cr;const o=r.cr[acr]=r.cr[acr]||{l:0,c:0,v:0,rev:0,sp:0};o.v++;o.rev+=n;o.g=(o.g||0)+amt(v);
     const cpn=cln(at.cp||v.utm_campaign)||'(sem campanha)';const oc=r.cp[cpn]=r.cp[cpn]||{l:0,c:0,v:0,rev:0,sp:0};oc.v++;oc.rev+=n;oc.g=(oc.g||0)+amt(v);
     const bs=bumpsOf(v);if(bs.length)r.bumpSales++;bs.forEach(x=>{(r.bumps[x.name]=r.bumps[x.name]||{n:0,rev:0}).n++;r.bumps[x.name].rev+=x.amount})});
   r.st.push(r.sales);r.fees=r.gross-r.rev;r.profit=r.rev-r.spend;r.roi=r.spend?r.profit/r.spend:null;r.roas=r.spend?r.gross/r.spend:null;
